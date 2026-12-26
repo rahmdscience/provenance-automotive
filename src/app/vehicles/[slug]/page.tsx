@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: VehiclePageProps): Promise<Me
   const vehicle = getVehicleBySlug(slug);
   if (!vehicle) notFound();
   const title = `${vehicle.manufacturer} ${vehicle.model} — ${vehicle.epithet}`;
-  const description = `${vehicle.description} Arsip ${vehicle.archiveNumber}: sejarah, spesifikasi lengkap, ilustrasi teknis, dan galeri foto ${vehicle.manufacturer} ${vehicle.model} (${formatProduction(vehicle)}).`;
+  const description = `${vehicle.description} Arsip ${vehicle.archiveNumber}: sejarah, spesifikasi lengkap, gambar teknik, dan galeri foto ${vehicle.manufacturer} ${vehicle.model} (${formatProduction(vehicle)}).`;
   const heroPhoto = photos[vehicle.slug]?.hero;
   const ogImage = heroPhoto
     ? { url: vehicle.heroImage, width: 1920, height: Math.round(1920 / heroPhoto.aspect) }
@@ -60,7 +60,7 @@ const subNavItems: SubNavItem[] = [
   { id: "ikhtisar", index: "01", label: "Ikhtisar", jp: "概要" },
   { id: "sejarah", index: "02", label: "Sejarah", jp: "歴史" },
   { id: "spesifikasi", index: "03", label: "Spesifikasi", jp: "仕様" },
-  { id: "blueprint", index: "04", label: "Ilustrasi Teknis", jp: "図面" },
+  { id: "blueprint", index: "04", label: "Gambar Teknik", jp: "図面" },
   { id: "fakta", index: "05", label: "Fakta", jp: "豆知識" },
   { id: "galeri", index: "06", label: "Galeri", jp: "写真" },
   { id: "terkait", index: "07", label: "Terkait", jp: "関連" },

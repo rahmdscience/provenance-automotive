@@ -13,8 +13,8 @@ const principles = [
     text: "Semua foto berasal dari Wikimedia Commons dengan lisensi terbuka. Nama fotografer, lisensi, dan tautan sumber tercantum jelas di setiap gambar.",
   },
   {
-    title: "Ilustrasi yang jujur",
-    text: "Pelat teknik digambar ulang secara digital dari data dimensi dan selalu diberi label sebagai ilustrasi arsip — bukan blueprint pabrikan asli.",
+    title: "Gambar teknik yang jujur",
+    text: "Lembar gambar teknik empat tampak disajikan sebagai arsip visual dan selalu diberi label — bukan blueprint pabrikan asli.",
   },
   {
     title: "Tanpa jual beli",

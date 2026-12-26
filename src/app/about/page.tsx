@@ -10,7 +10,7 @@ import { vehicles } from "@/data/vehicles";
 export const metadata: Metadata = {
   title: "Tentang Arsip",
   description:
-    "Filosofi, metodologi, dan kebijakan data PROVENANCE: arsip digital independen tentang mobil klasik dengan sumber terverifikasi, foto berlisensi, dan ilustrasi teknis yang jujur. Dibuat oleh Rahmad Sains Al Hafidz.",
+    "Filosofi, metodologi, dan kebijakan data PROVENANCE: arsip digital independen tentang mobil klasik dengan sumber terverifikasi, foto berlisensi, dan gambar teknik yang jujur. Dibuat oleh Rahmad Sains Al Hafidz.",
   authors: [{ name: creator.name, url: creator.instagram.url }],
   alternates: { canonical: "/about" },
 };
@@ -52,8 +52,8 @@ const methodSteps = [
   },
   {
     code: "M-04",
-    title: "Kurasi visual & ilustrasi",
-    text: "Foto dipilih manual untuk memastikan kendaraannya benar dan kualitasnya memadai. Ilustrasi teknis digambar ulang sebagai vektor dan diberi label sebagai ilustrasi arsip.",
+    title: "Kurasi visual & gambar teknik",
+    text: "Foto dipilih manual untuk memastikan kendaraannya benar dan kualitasnya memadai. Gambar teknik disusun sebagai lembar empat tampak dan diberi label sebagai arsip — bukan blueprint pabrikan.",
   },
 ];
 
@@ -69,9 +69,9 @@ const dataPolicy = [
     text: "Foto berasal dari Wikimedia Commons dengan lisensi CC BY, CC BY-SA, CC0, atau domain publik. Atribusi lengkap ditampilkan di penampil galeri dan di halaman Kredit & Lisensi.",
   },
   {
-    title: "Ilustrasi teknis",
+    title: "Gambar teknik",
     code: "DP-03",
-    text: "Pelat empat tampak (samping, depan, belakang, atas) adalah gambar vektor orisinal PROVENANCE, bukan blueprint pabrik. Pelat tidak berskala teknik resmi dan tidak untuk keperluan restorasi.",
+    text: "Lembar gambar teknik empat tampak (depan, belakang, samping, atas) adalah gambar arsip yang disajikan di PROVENANCE, bukan blueprint pabrik. Lembar tidak berskala teknik resmi dan tidak untuk keperluan restorasi atau rekayasa.",
   },
   {
     title: "Koreksi",

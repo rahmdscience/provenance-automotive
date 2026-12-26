@@ -24,6 +24,9 @@
 .DS_Store
 *.pem
 
+# source masters for gamtek (optimized AVIF/WebP variants live in public/images)
+/img/
+
 # cloudflare / opennext
 /.open-next/
 /.wrangler/

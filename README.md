@@ -32,7 +32,7 @@ Untuk mencoba di runtime Workers secara lokal: `npm run preview`. Untuk deploy d
 | `src/app/` | Rute App Router: `/`, `/collection`, `/vehicles/[slug]`, `/categories`, `/about`, `/credits`, `/not-found`, `sitemap.ts`, `robots.ts`, `proxy.ts` |
 | `src/components/home` | Hero, koleksi unggulan, indeks kategori, statistik arsip, teaser about |
 | `src/components/collection` | Peramban koleksi berbasis query string (cari, filter, urut, grid/daftar) |
-| `src/components/vehicle` | Hero kendaraan, sub-nav scroll-spy, spesifikasi, ilustrasi teknis, fakta, galeri + lightbox, kendaraan terkait, pager |
+| `src/components/vehicle` | Hero kendaraan, sub-nav scroll-spy, spesifikasi, gambar teknik + lightbox, fakta, galeri + lightbox, kendaraan terkait, pager |
 | `src/data/vehicles.ts` | 12 entri kendaraan (PRV-001 … PRV-012), spesifikasi, sejarah, fakta, sumber |
 | `src/data/photos.ts` | 92 foto Wikimedia Commons beserta penulis, lisensi, dan URL sumber |
 | `src/data/categories.ts`, `stats.ts` | 8 kategori dan agregasi statistik |
@@ -42,6 +42,6 @@ Untuk mencoba di runtime Workers secara lokal: `npm run preview`. Untuk deploy d
 ## Catatan data
 
 - Foto berasal dari Wikimedia Commons dengan lisensi terbuka (CC BY, CC BY-SA, CC0, domain publik); atribusi lengkap ada di `/credits` dan penampil galeri.
-- Ilustrasi empat tampak adalah SVG parametrik orisinal, bukan blueprint pabrikan.
+- Gambar teknik empat tampak adalah gambar arsip yang disajikan di PROVENANCE, bukan blueprint pabrikan. Situs menyajikan varian AVIF dan WebP (800/1280/1920 px); berkas JPEG sumber disimpan lokal di `img/gamtek/` dan tidak ikut di-commit.
 - Nilai spesifikasi yang belum terverifikasi ditulis `Not available`.
 - Statistik arsip dihitung langsung dari data di `src/data/`.

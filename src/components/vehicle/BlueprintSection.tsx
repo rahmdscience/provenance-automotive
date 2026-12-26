@@ -1,25 +1,35 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Info, MoveHorizontal } from "lucide-react";
-import type { BlueprintView, Vehicle } from "@/data/vehicles";
-import { BlueprintPlate } from "./BlueprintPlate";
+import { Expand, Info, MoveHorizontal, X } from "lucide-react";
+import type { Vehicle } from "@/data/vehicles";
 import { DetailHeading } from "./DetailHeading";
+
+const GAMTEK_WIDTHS = [800, 1280, 1920] as const;
+const INLINE_SIZES =
+  "(min-width: 1600px) 1472px, (min-width: 1024px) calc(100vw - 96px), calc(100vw - 40px)";
+const LIGHTBOX_SIZES = "(min-width: 1024px) 1600px, 1120px";
+
+function buildSrcSet(base: string, ext: "avif" | "webp") {
+  return GAMTEK_WIDTHS.map((width) => `${base}-${width}.${ext} ${width}w`).join(", ");
+}
 
 interface BlueprintSectionProps {
   vehicle: Vehicle;
 }
 
 export function BlueprintSection({ vehicle }: BlueprintSectionProps) {
-  const views = vehicle.blueprintImages;
-  const [activeView, setActiveView] = useState<BlueprintView>(views[0]?.view ?? "side");
-  const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const [open, setOpen] = useState(false);
   const reduceMotion = useReducedMotion();
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
-  const active = views.find((v) => v.view === activeView) ?? views[0];
-  if (!active) return null;
+  const base = vehicle.gamtekImage;
   const s = vehicle.specifications;
+  const title = `${vehicle.manufacturer} ${vehicle.model}`;
+  const alt = `${title} (${vehicle.modelCode}) — gambar teknik empat tampak: depan, belakang, samping, dan atas, dengan anotasi dimensi.`;
 
   const dims = [
     { label: "Panjang", value: s.length },
@@ -28,18 +38,60 @@ export function BlueprintSection({ vehicle }: BlueprintSectionProps) {
     { label: "Sumbu Roda", value: s.wheelbase },
   ];
 
-  const onTabKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
-    let next = -1;
-    if (event.key === "ArrowRight") next = (index + 1) % views.length;
-    else if (event.key === "ArrowLeft") next = (index - 1 + views.length) % views.length;
-    else if (event.key === "Home") next = 0;
-    else if (event.key === "End") next = views.length - 1;
-    if (next < 0) return;
-    event.preventDefault();
-    const target = views[next];
-    setActiveView(target.view);
-    tabRefs.current[target.view]?.focus();
-  };
+  const close = useCallback(() => setOpen(false), []);
+
+  // While the lightbox is open: lock body scroll, handle Esc + focus trap, restore focus on close.
+  useEffect(() => {
+    if (!open) return;
+    const trigger = triggerRef.current;
+    const previousOverflow = document.body.dataset.scrollLocked;
+    document.body.dataset.scrollLocked = "true";
+    closeRef.current?.focus();
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        close();
+        return;
+      }
+      if (event.key === "Tab") {
+        const root = dialogRef.current;
+        if (!root) return;
+        const focusables = Array.from(
+          root.querySelectorAll<HTMLElement>(
+            'button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
+          ),
+        ).filter((el) => el.offsetParent !== null);
+        if (focusables.length === 0) {
+          event.preventDefault();
+          return;
+        }
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const current = document.activeElement as HTMLElement | null;
+        if (event.shiftKey) {
+          if (current === first || !root.contains(current)) {
+            event.preventDefault();
+            last.focus();
+          }
+        } else if (current === last) {
+          event.preventDefault();
+          first.focus();
+        } else if (current === null || !root.contains(current)) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      if (previousOverflow === undefined) delete document.body.dataset.scrollLocked;
+      else document.body.dataset.scrollLocked = previousOverflow;
+      trigger?.focus({ preventScroll: true });
+    };
+  }, [open, close]);
 
   return (
     <section
@@ -57,116 +109,65 @@ export function BlueprintSection({ vehicle }: BlueprintSectionProps) {
         <DetailHeading
           light
           index="04"
-          kicker="Ilustrasi Teknis / Technical Plates"
-          title="Empat Tampak, Satu Kendaraan."
+          kicker="Gambar Teknik / Technical Drawing"
+          title="Empat Tampak, Satu Lembar."
           jp="図面 ・ 四面図"
-          description="Pelat ilustrasi arsip: empat pandangan ortografis yang digambar ulang secara digital dari data dimensi pada lembar spesifikasi. Pilih tampak di bawah untuk mengganti pelat."
+          description="Lembar gambar teknik arsip: empat pandangan ortografis kendaraan beserta dimensi utamanya. Klik gambar untuk membuka tampilan layar penuh dan membaca anotasinya dengan jelas."
         />
 
-        {/* Tabs */}
-        <div
-          role="tablist"
-          aria-label="Pilih tampak ilustrasi teknis"
-          className="mt-12 grid grid-cols-2 border-l border-t border-ivory/20 sm:grid-cols-4"
-        >
-          {views.map((asset, index) => {
-            const selected = asset.view === activeView;
-            return (
-              <button
-                key={asset.view}
-                ref={(node) => {
-                  tabRefs.current[asset.view] = node;
-                }}
-                type="button"
-                role="tab"
-                id={`bp-tab-${asset.view}`}
-                aria-selected={selected}
-                aria-controls={`bp-panel-${asset.view}`}
-                tabIndex={selected ? 0 : -1}
-                onClick={() => setActiveView(asset.view)}
-                onKeyDown={(e) => onTabKeyDown(e, index)}
-                className={`group relative flex flex-col items-start gap-2 border-b border-r border-ivory/20 px-4 py-4 text-left transition-colors sm:px-5 sm:py-5 ${
-                  selected
-                    ? "bg-ivory text-navy-deep"
-                    : "bg-navy-deep/40 text-ivory/75 hover:bg-navy hover:text-ivory"
-                }`}
-              >
-                <span
-                  className={`flex items-center gap-2 font-mono text-[9.5px] uppercase tracking-[0.2em] ${
-                    selected ? "text-navy-deep/70" : "text-ivory/45"
-                  }`}
-                >
-                  <span
-                    aria-hidden
-                    className={`inline-block h-1.5 w-1.5 ${selected ? "bg-red" : "bg-ivory/30"}`}
-                  />
-                  Plate {String(index + 1).padStart(2, "0")} / {String(views.length).padStart(2, "0")}
-                </span>
-                <span className="flex w-full flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                  <span className="font-display text-[clamp(1.15rem,1.9vw,1.5rem)] font-semibold uppercase leading-none tracking-[0.01em]">
-                    {asset.labelId}
-                  </span>
-                  <span
-                    className={`font-jp text-[9.5px] tracking-[0.24em] ${
-                      selected ? "text-navy-deep/60" : "text-ivory/45"
-                    }`}
-                    aria-hidden
-                  >
-                    {asset.label}
-                  </span>
-                </span>
-                <span
-                  aria-hidden
-                  className={`absolute inset-x-0 bottom-0 h-[2px] transition-colors ${
-                    selected ? "bg-red" : "bg-transparent"
-                  }`}
-                />
-              </button>
-            );
-          })}
-        </div>
-
         {/* Plate panel */}
-        <div
-          role="tabpanel"
-          id={`bp-panel-${active.view}`}
-          aria-labelledby={`bp-tab-${active.view}`}
-          tabIndex={0}
-          className="bp-panel mt-0 focus-visible:outline-ivory"
-        >
+        <div className="bp-panel mt-12">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ivory/15 px-4 py-3 font-mono text-[9.5px] uppercase tracking-[0.2em] text-ivory/55 sm:px-6">
             <span className="flex items-center gap-2.5">
               <span aria-hidden className="h-1.5 w-1.5 bg-red" />
               {vehicle.manufacturer} {vehicle.model} · {vehicle.modelCode}
             </span>
-            <span className="hidden items-center gap-2 text-ivory/40 sm:flex">
-              <MoveHorizontal size={13} strokeWidth={1.75} aria-hidden />
-              Geser untuk menjelajah
+            <span className="flex items-center gap-2 text-ivory/55">
+              <Expand size={13} strokeWidth={1.75} aria-hidden />
+              Klik gambar untuk memperbesar
             </span>
           </div>
 
-          <div className="no-scrollbar overflow-x-auto">
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div
-                key={active.view}
-                initial={reduceMotion ? false : { opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
-                transition={{ duration: reduceMotion ? 0 : 0.28, ease: [0.22, 1, 0.36, 1] }}
-                className="px-1 py-4 sm:px-4 sm:py-6"
+          <div className="p-3 sm:p-6">
+            <button
+              ref={triggerRef}
+              type="button"
+              onClick={() => setOpen(true)}
+              aria-label={`Perbesar gambar teknik ${title} dalam layar penuh`}
+              aria-haspopup="dialog"
+              className="group relative block w-full cursor-zoom-in overflow-hidden border border-ivory/15 bg-[#fbfaf6] text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-red"
+            >
+              <picture>
+                <source type="image/avif" srcSet={buildSrcSet(base, "avif")} sizes={INLINE_SIZES} />
+                <source type="image/webp" srcSet={buildSrcSet(base, "webp")} sizes={INLINE_SIZES} />
+                <img
+                  src={`${base}-1920.webp`}
+                  width={1920}
+                  height={1080}
+                  alt={alt}
+                  loading="lazy"
+                  decoding="async"
+                  className="block h-auto w-full"
+                />
+              </picture>
+              <span
+                aria-hidden
+                className="pointer-events-none absolute right-3 top-3 inline-flex items-center gap-2 border border-ivory/40 bg-navy-deep/90 px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.16em] text-ivory opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100"
               >
-                <BlueprintPlate view={active.view} shape={vehicle.blueprintShape} dims={s} />
-              </motion.div>
-            </AnimatePresence>
+                <Expand size={12} strokeWidth={1.75} />
+                Perbesar
+              </span>
+            </button>
           </div>
 
           <div className="grid grid-cols-1 gap-6 border-t border-ivory/15 px-4 py-5 sm:px-6 lg:grid-cols-12 lg:items-end">
             <div className="lg:col-span-6">
               <p className="font-mono text-[9.5px] uppercase tracking-[0.2em] text-ivory/45">
-                {active.label} · {active.labelId}
+                Gambar Teknik · Empat Tampak
               </p>
               <p className="mt-2 max-w-xl text-[14px] leading-relaxed text-ivory/80">
-                {active.caption}
+                Tampak depan, belakang, samping, dan atas {title} dalam satu lembar, lengkap dengan
+                anotasi panjang, lebar, tinggi, dan sumbu roda.
               </p>
             </div>
             <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4 lg:col-span-6">
@@ -198,21 +199,103 @@ export function BlueprintSection({ vehicle }: BlueprintSectionProps) {
           </span>
           <div>
             <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-ivory">
-              Catatan ilustrasi — mohon dibaca
+              Catatan gambar — mohon dibaca
             </p>
             <p className="mt-2 max-w-4xl text-[13.5px] leading-relaxed text-ivory/75">
               <strong className="font-semibold text-ivory">
-                Arsip ilustrasi teknis — bukan blueprint pabrik asli.
+                Arsip gambar teknik — bukan blueprint pabrikan asli.
               </strong>{" "}
-              Keempat pelat di atas adalah gambar vektor yang dibuat ulang untuk PROVENANCE
-              berdasarkan data dimensi dan proporsi umum kendaraan. Pelat ini bukan hasil pindaian
-              dokumen teknik pabrikan, bukan skala teknik resmi, dan tidak boleh dipakai sebagai
-              acuan restorasi atau rekayasa. Angka dimensi mengikuti lembar spesifikasi di atas, di
-              mana satuan milimeter (mm) digunakan secara konsisten.
+              Lembar empat tampak ini adalah gambar arsip yang disajikan di PROVENANCE. Gambar bukan
+              hasil pindaian dokumen teknik pabrikan, bukan skala teknik resmi, dan tidak boleh
+              dipakai sebagai acuan restorasi atau rekayasa. Angka dimensi mengikuti lembar
+              spesifikasi di atas, dengan satuan milimeter (mm).
             </p>
           </div>
         </div>
       </div>
+
+      {/* Fullscreen lightbox */}
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            key="gamtek-lightbox"
+            ref={dialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Gambar teknik layar penuh — ${title}`}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: reduceMotion ? 0 : 0.22, ease: "easeOut" }}
+            className="fixed inset-0 z-[80] flex flex-col bg-navy-deep text-ivory"
+          >
+            {/* Top bar */}
+            <div className="flex shrink-0 items-center justify-between gap-4 border-b border-ivory/20 px-4 py-3 sm:px-6">
+              <p className="flex min-w-0 items-center gap-2.5 font-mono text-[10px] uppercase tracking-[0.18em] text-ivory/70">
+                <span aria-hidden className="h-1.5 w-1.5 shrink-0 bg-red" />
+                <span className="truncate">
+                  Gambar Teknik · {title} · {vehicle.archiveNumber}
+                </span>
+              </p>
+              <button
+                ref={closeRef}
+                type="button"
+                onClick={close}
+                className="inline-flex h-10 shrink-0 items-center gap-2 border border-ivory/35 px-3 font-mono text-[10px] uppercase tracking-[0.18em] text-ivory transition-colors hover:border-ivory hover:bg-ivory hover:text-navy-deep"
+              >
+                <X size={15} strokeWidth={1.75} aria-hidden />
+                <span className="hidden sm:inline">Tutup</span>
+                <span className="sr-only sm:hidden">Tutup gambar teknik</span>
+              </button>
+            </div>
+
+            {/* Scrollable stage: fixed readable width on small screens, fit-to-screen on desktop */}
+            <div className="min-h-0 flex-1 overflow-auto bg-navy-deep p-3 sm:p-6">
+              <motion.figure
+                initial={reduceMotion ? false : { opacity: 0, scale: 0.985 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: reduceMotion ? 0 : 0.3, ease: [0.22, 1, 0.36, 1] }}
+                className="mx-auto w-[1120px] max-w-none lg:w-full lg:max-w-[1600px]"
+              >
+                <picture>
+                  <source
+                    type="image/avif"
+                    srcSet={buildSrcSet(base, "avif")}
+                    sizes={LIGHTBOX_SIZES}
+                  />
+                  <source
+                    type="image/webp"
+                    srcSet={buildSrcSet(base, "webp")}
+                    sizes={LIGHTBOX_SIZES}
+                  />
+                  <img
+                    src={`${base}-1920.webp`}
+                    width={1920}
+                    height={1080}
+                    alt={alt}
+                    loading="eager"
+                    decoding="async"
+                    className="block h-auto w-full border border-ivory/15 bg-[#fbfaf6]"
+                  />
+                </picture>
+              </motion.figure>
+            </div>
+
+            {/* Bottom bar */}
+            <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-ivory/20 px-4 py-3 font-mono text-[9.5px] uppercase tracking-[0.18em] text-ivory/60 sm:px-6">
+              <span>
+                Panjang {s.length} · Lebar {s.width} · Tinggi {s.height} · Sumbu Roda{" "}
+                {s.wheelbase}
+              </span>
+              <span className="inline-flex items-center gap-2">
+                <MoveHorizontal size={13} strokeWidth={1.75} aria-hidden />
+                <span className="lg:hidden">Geser untuk menjelajah · </span>
+                Esc untuk menutup
+              </span>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }

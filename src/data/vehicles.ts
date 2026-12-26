@@ -3,29 +3,6 @@ import type { CategoryId } from "./categories";
 
 const NA = "Not available";
 
-export type BlueprintView = "side" | "front" | "rear" | "top";
-
-export type BlueprintShape =
-  | "sleek-fastback"
-  | "longhood-fastback"
-  | "boxy-coupe"
-  | "boxy-coupe-classic"
-  | "boxy-sedan"
-  | "pocket-hatch"
-  | "gullwing"
-  | "organic-coupe"
-  | "gt-coupe"
-  | "rear-engine"
-  | "wedge"
-  | "super-wedge";
-
-export interface BlueprintAsset {
-  view: BlueprintView;
-  label: string;
-  labelId: string;
-  caption: string;
-}
-
 export interface VehicleSpecs {
   engineCode: string;
   engineConfiguration: string;
@@ -78,39 +55,14 @@ export interface Vehicle {
   funFacts: string[];
   heroImage: string;
   gallery: Photo[];
-  blueprintImages: BlueprintAsset[];
-  blueprintShape: BlueprintShape;
+  /** Base path tanpa ekstensi; varian .avif/.webp 800/1280/1920 dibangkitkan di /public. */
+  gamtekImage: string;
   relatedVehicles: string[];
   sources: SourceRef[];
 }
 
-function blueprintSet(): BlueprintAsset[] {
-  return [
-    {
-      view: "side",
-      label: "Side Elevation",
-      labelId: "Tampak Samping",
-      caption: "Profil samping dengan sumbu roda, panjang, dan tinggi keseluruhan.",
-    },
-    {
-      view: "front",
-      label: "Front Elevation",
-      labelId: "Tampak Depan",
-      caption: "Muka kendaraan: lebar keseluruhan, tinggi, dan posisi roda.",
-    },
-    {
-      view: "rear",
-      label: "Rear Elevation",
-      labelId: "Tampak Belakang",
-      caption: "Tampak belakang dengan lebar bodi dan tinggi atap.",
-    },
-    {
-      view: "top",
-      label: "Plan View",
-      labelId: "Tampak Atas",
-      caption: "Denah atas: panjang total, lebar, dan sumbu roda.",
-    },
-  ];
+function gamtekOf(slug: string) {
+  return `/images/vehicles/${slug}/gamtek`;
 }
 
 function photosOf(slug: string) {
@@ -201,8 +153,7 @@ export const vehicles: Vehicle[] = [
     ],
     heroImage: photosOf("mercedes-benz-300-sl").hero.src,
     gallery: photosOf("mercedes-benz-300-sl").gallery,
-    blueprintImages: blueprintSet(),
-    blueprintShape: "gullwing",
+    gamtekImage: gamtekOf("mercedes-benz-300-sl"),
     relatedVehicles: ["porsche-911-carrera-rs-27", "toyota-starlet-gt-turbo", "lamborghini-countach"],
     sources: [wiki("Mercedes-Benz 300 SL"), commonsPhotos],
   },
@@ -271,8 +222,7 @@ export const vehicles: Vehicle[] = [
     ],
     heroImage: photosOf("toyota-starlet-gt-turbo").hero.src,
     gallery: photosOf("toyota-starlet-gt-turbo").gallery,
-    blueprintImages: blueprintSet(),
-    blueprintShape: "pocket-hatch",
+    gamtekImage: gamtekOf("toyota-starlet-gt-turbo"),
     relatedVehicles: ["nissan-skyline-gtr-r32", "mazda-rx7-fd3s", "toyota-supra-mk4"],
     sources: [
       wiki("Toyota Starlet"),
@@ -349,8 +299,7 @@ export const vehicles: Vehicle[] = [
     ],
     heroImage: photosOf("datsun-240z").hero.src,
     gallery: photosOf("datsun-240z").gallery,
-    blueprintImages: blueprintSet(),
-    blueprintShape: "longhood-fastback",
+    gamtekImage: gamtekOf("datsun-240z"),
     relatedVehicles: ["toyota-starlet-gt-turbo", "nissan-skyline-gtr-hakosuka", "mazda-rx7-fd3s"],
     sources: [wiki("Nissan Fairlady Z (S30)"), commonsPhotos],
   },
@@ -419,8 +368,7 @@ export const vehicles: Vehicle[] = [
     ],
     heroImage: photosOf("nissan-skyline-gtr-hakosuka").hero.src,
     gallery: photosOf("nissan-skyline-gtr-hakosuka").gallery,
-    blueprintImages: blueprintSet(),
-    blueprintShape: "boxy-coupe-classic",
+    gamtekImage: gamtekOf("nissan-skyline-gtr-hakosuka"),
     relatedVehicles: ["nissan-skyline-gtr-r32", "nissan-skyline-gtr-r34", "datsun-240z"],
     sources: [wiki("Nissan Skyline GT-R"), commonsPhotos],
   },
@@ -489,8 +437,7 @@ export const vehicles: Vehicle[] = [
     ],
     heroImage: photosOf("porsche-911-carrera-rs-27").hero.src,
     gallery: photosOf("porsche-911-carrera-rs-27").gallery,
-    blueprintImages: blueprintSet(),
-    blueprintShape: "rear-engine",
+    gamtekImage: gamtekOf("porsche-911-carrera-rs-27"),
     relatedVehicles: ["bmw-m3-e30", "ferrari-f40", "mercedes-benz-300-sl"],
     sources: [wiki("Porsche 911 (classic)", "Wikipedia — Porsche 911 (classic)"), commonsPhotos],
   },
@@ -559,8 +506,7 @@ export const vehicles: Vehicle[] = [
     ],
     heroImage: photosOf("lamborghini-countach").hero.src,
     gallery: photosOf("lamborghini-countach").gallery,
-    blueprintImages: blueprintSet(),
-    blueprintShape: "wedge",
+    gamtekImage: gamtekOf("lamborghini-countach"),
     relatedVehicles: ["ferrari-f40", "mercedes-benz-300-sl", "porsche-911-carrera-rs-27"],
     sources: [wiki("Lamborghini Countach"), commonsPhotos],
   },
@@ -629,8 +575,7 @@ export const vehicles: Vehicle[] = [
     ],
     heroImage: photosOf("bmw-m3-e30").hero.src,
     gallery: photosOf("bmw-m3-e30").gallery,
-    blueprintImages: blueprintSet(),
-    blueprintShape: "boxy-sedan",
+    gamtekImage: gamtekOf("bmw-m3-e30"),
     relatedVehicles: ["porsche-911-carrera-rs-27", "nissan-skyline-gtr-r32", "mercedes-benz-300-sl"],
     sources: [wiki("BMW M3"), commonsPhotos],
   },
@@ -699,8 +644,7 @@ export const vehicles: Vehicle[] = [
     ],
     heroImage: photosOf("ferrari-f40").hero.src,
     gallery: photosOf("ferrari-f40").gallery,
-    blueprintImages: blueprintSet(),
-    blueprintShape: "super-wedge",
+    gamtekImage: gamtekOf("ferrari-f40"),
     relatedVehicles: ["lamborghini-countach", "porsche-911-carrera-rs-27", "bmw-m3-e30"],
     sources: [wiki("Ferrari F40"), commonsPhotos],
   },
@@ -769,8 +713,7 @@ export const vehicles: Vehicle[] = [
     ],
     heroImage: photosOf("nissan-skyline-gtr-r32").hero.src,
     gallery: photosOf("nissan-skyline-gtr-r32").gallery,
-    blueprintImages: blueprintSet(),
-    blueprintShape: "boxy-coupe",
+    gamtekImage: gamtekOf("nissan-skyline-gtr-r32"),
     relatedVehicles: ["nissan-skyline-gtr-r34", "nissan-skyline-gtr-hakosuka", "toyota-supra-mk4"],
     sources: [wiki("Nissan Skyline GT-R"), commonsPhotos],
   },
@@ -839,8 +782,7 @@ export const vehicles: Vehicle[] = [
     ],
     heroImage: photosOf("mazda-rx7-fd3s").hero.src,
     gallery: photosOf("mazda-rx7-fd3s").gallery,
-    blueprintImages: blueprintSet(),
-    blueprintShape: "organic-coupe",
+    gamtekImage: gamtekOf("mazda-rx7-fd3s"),
     relatedVehicles: ["toyota-supra-mk4", "nissan-skyline-gtr-r32", "datsun-240z"],
     sources: [wiki("Mazda RX-7"), commonsPhotos],
   },
@@ -909,8 +851,7 @@ export const vehicles: Vehicle[] = [
     ],
     heroImage: photosOf("toyota-supra-mk4").hero.src,
     gallery: photosOf("toyota-supra-mk4").gallery,
-    blueprintImages: blueprintSet(),
-    blueprintShape: "gt-coupe",
+    gamtekImage: gamtekOf("toyota-supra-mk4"),
     relatedVehicles: ["mazda-rx7-fd3s", "nissan-skyline-gtr-r34", "nissan-skyline-gtr-r32"],
     sources: [wiki("Toyota Supra"), commonsPhotos],
   },
@@ -979,8 +920,7 @@ export const vehicles: Vehicle[] = [
     ],
     heroImage: photosOf("nissan-skyline-gtr-r34").hero.src,
     gallery: photosOf("nissan-skyline-gtr-r34").gallery,
-    blueprintImages: blueprintSet(),
-    blueprintShape: "boxy-coupe",
+    gamtekImage: gamtekOf("nissan-skyline-gtr-r34"),
     relatedVehicles: ["nissan-skyline-gtr-r32", "toyota-supra-mk4", "nissan-skyline-gtr-hakosuka"],
     sources: [wiki("Nissan Skyline GT-R"), commonsPhotos],
   },

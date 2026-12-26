@@ -10,7 +10,7 @@ import { vehicles } from "@/data/vehicles";
 export const metadata: Metadata = {
   title: "Kredit & Lisensi",
   description:
-    "Daftar lengkap fotografer, lisensi, dan tautan berkas asli untuk seluruh foto Wikimedia Commons yang digunakan di PROVENANCE, beserta catatan tentang ilustrasi teknis dan sumber teks.",
+    "Daftar lengkap fotografer, lisensi, dan tautan berkas asli untuk seluruh foto Wikimedia Commons yang digunakan di PROVENANCE, beserta catatan tentang gambar teknik dan sumber teks.",
   alternates: { canonical: "/credits" },
 };
 
@@ -229,16 +229,16 @@ export default function CreditsPage() {
             </div>
             <div className="border-t border-ink/20 pt-5">
               <h3 className="font-display text-[1.3rem] font-semibold uppercase leading-tight text-ink">
-                Ilustrasi teknis
+                Gambar teknik
               </h3>
               <p className="mt-3 text-[14px] leading-relaxed text-ink/80">
-                Pelat empat tampak pada setiap halaman kendaraan adalah ilustrasi vektor orisinal
-                yang dibuat untuk PROVENANCE. Pelat tersebut bukan blueprint pabrikan asli,
-                bukan hasil pindaian dokumen arsip, dan tidak berskala teknik resmi.
+                Lembar gambar teknik empat tampak pada setiap halaman kendaraan adalah gambar arsip
+                yang disajikan di PROVENANCE. Lembar tersebut bukan blueprint pabrikan asli, bukan
+                hasil pindaian dokumen arsip, dan tidak berskala teknik resmi.
               </p>
               <p className="mt-3 text-[14px] leading-relaxed text-ink/80">
-                Ilustrasi bersifat skematis: proporsi mengikuti data dimensi yang tersedia, tetapi
-                detail bodi disederhanakan.
+                Angka dimensi pada lembar mengikuti data spesifikasi kendaraan yang tersedia, dengan
+                satuan milimeter (mm), dan tidak boleh dijadikan acuan restorasi atau rekayasa.
               </p>
             </div>
             <div className="border-t border-ink/20 pt-5">
