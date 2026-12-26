@@ -13,6 +13,18 @@ npm run start -- -p 3000
 
 Setel `NEXT_PUBLIC_SITE_URL` (mis. `https://domain-anda.tld`) sebelum build produksi agar `canonical`, Open Graph, `sitemap.xml`, dan `robots.txt` memakai domain yang benar. Tanpa itu, situs memakai origin pengganti `https://provenance.example`.
 
+## Deploy ke Cloudflare Workers
+
+Proyek memakai adapter OpenNext (`@opennextjs/cloudflare`) dengan konfigurasi Worker di `wrangler.jsonc` dan `open-next.config.ts`. Nama Worker di `wrangler.jsonc` (`name`) dan service binding `WORKER_SELF_REFERENCE` (`service`) harus sama dengan nama Worker di dashboard Cloudflare, yaitu `provenance-automotive`.
+
+Di dashboard Cloudflare (**Worker → Settings → Build**), gunakan:
+
+- **Build command:** `npx @opennextjs/cloudflare build`
+- **Deploy command:** `npx wrangler deploy`
+- **Build variable (opsional):** `NEXT_PUBLIC_SITE_URL=https://<domain-atau-subdomain-anda>`
+
+Untuk mencoba di runtime Workers secara lokal: `npm run preview`. Untuk deploy dari mesin lokal setelah `npx wrangler login`: `npm run deploy`.
+
 ## Struktur
 
 | Path | Isi |
