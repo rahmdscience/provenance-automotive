@@ -1,0 +1,35 @@
+# PROVENANCE — Arsip Otomotif
+
+Situs editorial statis bertema arsip museum otomotif: katalog kendaraan klasik dan legendaris, lembar spesifikasi teknis, ilustrasi empat tampak, galeri foto berlisensi, serta catatan sejarah. Dibangun oleh **Rahmad Sains Al Hafidz** ([@rahmdsai](https://www.instagram.com/rahmdsai/)).
+
+## Menjalankan
+
+```bash
+npm install
+npm run dev      # pengembangan di http://localhost:3000
+npm run build    # build produksi
+npm run start -- -p 3000
+```
+
+Setel `NEXT_PUBLIC_SITE_URL` (mis. `https://domain-anda.tld`) sebelum build produksi agar `canonical`, Open Graph, `sitemap.xml`, dan `robots.txt` memakai domain yang benar. Tanpa itu, situs memakai origin pengganti `https://provenance.example`.
+
+## Struktur
+
+| Path | Isi |
+|---|---|
+| `src/app/` | Rute App Router: `/`, `/collection`, `/vehicles/[slug]`, `/categories`, `/about`, `/credits`, `/not-found`, `sitemap.ts`, `robots.ts`, `proxy.ts` |
+| `src/components/home` | Hero, koleksi unggulan, indeks kategori, statistik arsip, teaser about |
+| `src/components/collection` | Peramban koleksi berbasis query string (cari, filter, urut, grid/daftar) |
+| `src/components/vehicle` | Hero kendaraan, sub-nav scroll-spy, spesifikasi, ilustrasi teknis, fakta, galeri + lightbox, kendaraan terkait, pager |
+| `src/data/vehicles.ts` | 12 entri kendaraan (PRV-001 … PRV-012), spesifikasi, sejarah, fakta, sumber |
+| `src/data/photos.ts` | 92 foto Wikimedia Commons beserta penulis, lisensi, dan URL sumber |
+| `src/data/categories.ts`, `stats.ts` | 8 kategori dan agregasi statistik |
+| `src/data/creator.ts`, `site.ts` | Profil pembuat dan origin situs |
+| `public/images/vehicles/` | Berkas foto per kendaraan (hero + galeri) |
+
+## Catatan data
+
+- Foto berasal dari Wikimedia Commons dengan lisensi terbuka (CC BY, CC BY-SA, CC0, domain publik); atribusi lengkap ada di `/credits` dan penampil galeri.
+- Ilustrasi empat tampak adalah SVG parametrik orisinal, bukan blueprint pabrikan.
+- Nilai spesifikasi yang belum terverifikasi ditulis `Not available`.
+- Statistik arsip dihitung langsung dari data di `src/data/`.

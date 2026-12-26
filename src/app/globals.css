@@ -1,0 +1,305 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-paper: #e8dfc9;
+  --color-ivory: #f2ebdd;
+  --color-navy: #243c4a;
+  --color-navy-deep: #172c3a;
+  --color-red: #a63b32;
+  --color-sand: #b49b70;
+  --color-ink: #292b29;
+  --color-muted: #766c5d;
+
+  --font-display: var(--font-oswald), "Arial Narrow", sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+  --font-jp: var(--font-noto-jp), "Yu Gothic", sans-serif;
+}
+
+:root {
+  --hairline: rgba(41, 43, 41, 0.16);
+  --hairline-strong: rgba(41, 43, 41, 0.34);
+  --hairline-light: rgba(242, 235, 221, 0.2);
+  --gutter: clamp(1.25rem, 4vw, 4rem);
+  --nav-h: 68px;
+}
+
+* {
+  border-radius: 0 !important;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  overflow-x: clip;
+  min-height: 100dvh;
+}
+
+/* Film grain + paper texture overlay */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  opacity: 0.16;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+}
+
+::selection {
+  background: var(--color-red);
+  color: var(--color-ivory);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-red);
+  outline-offset: 3px;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+.font-jp {
+  font-family: var(--font-jp);
+}
+
+/* ---------- Shared editorial primitives ---------- */
+.label-mono {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.4;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+@media (min-width: 1024px) {
+  .label-mono {
+    font-size: 12px;
+  }
+}
+
+.text-vertical {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  letter-spacing: 0.34em;
+}
+
+.rule {
+  border-top: 1px solid var(--hairline);
+}
+
+.rule-strong {
+  border-top: 1px solid var(--hairline-strong);
+}
+
+.rule-light {
+  border-top: 1px solid var(--hairline-light);
+}
+
+/* thin corner brackets used on figures and plates */
+.crop-marks {
+  position: relative;
+}
+.crop-marks::before,
+.crop-marks::after {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+  z-index: 5;
+  border-color: var(--color-ivory);
+}
+.crop-marks::before {
+  top: 0;
+  left: 0;
+  border-top: 1px solid currentColor;
+  border-left: 1px solid currentColor;
+}
+.crop-marks::after {
+  bottom: 0;
+  right: 0;
+  border-bottom: 1px solid currentColor;
+  border-right: 1px solid currentColor;
+}
+
+/* ---------- Blueprint surfaces ---------- */
+.bp-paper-grid {
+  background-image:
+    linear-gradient(to right, rgba(41, 43, 41, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(41, 43, 41, 0.06) 1px, transparent 1px),
+    linear-gradient(to right, rgba(41, 43, 41, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(41, 43, 41, 0.05) 1px, transparent 1px);
+  background-size: 16px 16px, 16px 16px, 80px 80px, 80px 80px;
+}
+
+.bp-surface {
+  background-color: var(--color-navy-deep);
+  color: var(--color-ivory);
+  background-image:
+    linear-gradient(to right, rgba(242, 235, 221, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(242, 235, 221, 0.045) 1px, transparent 1px),
+    linear-gradient(to right, rgba(242, 235, 221, 0.09) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(242, 235, 221, 0.09) 1px, transparent 1px);
+  background-size: 20px 20px, 20px 20px, 100px 100px, 100px 100px;
+}
+
+.bp-panel {
+  background-color: var(--color-navy);
+  border: 1px solid rgba(242, 235, 221, 0.22);
+  position: relative;
+}
+
+/* ---------- Links & buttons ---------- */
+.link-editorial {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.link-editorial::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 1px;
+  background: currentColor;
+  transform-origin: left;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.link-editorial:hover::after,
+.link-editorial:focus-visible::after {
+  transform: scaleX(0.35);
+}
+
+/* Button / input primitives live in the components layer so Tailwind
+   utilities (pl-10, pr-9, w-[210px], py-2 …) can still fine-tune them. */
+@layer components {
+  .btn-square {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 0.95rem 1.5rem;
+    background: var(--color-ink);
+    color: var(--color-ivory);
+    border: 1px solid var(--color-ink);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    transition:
+      background-color 0.25s ease,
+      color 0.25s ease,
+      border-color 0.25s ease;
+  }
+  .btn-square:hover {
+    background: var(--color-red);
+    border-color: var(--color-red);
+    color: var(--color-ivory);
+  }
+
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    padding: 0.95rem 1.5rem;
+    background: transparent;
+    color: inherit;
+    border: 1px solid currentColor;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    transition:
+      background-color 0.25s ease,
+      color 0.25s ease;
+  }
+
+  .input-square {
+    width: 100%;
+    background: var(--color-ivory);
+    border: 1px solid var(--hairline-strong);
+    color: var(--color-ink);
+    padding: 0.8rem 0.9rem;
+    font-size: 0.9rem;
+    line-height: 1.4;
+    transition: border-color 0.2s ease;
+  }
+  .input-square:focus {
+    outline: none;
+    border-color: var(--color-red);
+    box-shadow: 0 0 0 1px var(--color-red);
+  }
+  .input-square::placeholder {
+    color: var(--color-muted);
+  }
+}
+
+/* Archive stamp */
+.stamp {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border: 1.5px solid currentColor;
+  box-shadow: inset 0 0 0 3px transparent, inset 0 0 0 4px currentColor;
+  padding: 0.5rem 0.85rem;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  line-height: 1.25;
+  text-align: center;
+}
+
+/* ---------- Motion helpers ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  /* JS-driven (Framer Motion) reveals and page fades must never hide content
+     from users who ask for reduced motion — even during hydration. */
+  [data-reveal],
+  [data-page-fade] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* lightbox open: lock scroll */
+body[data-scroll-locked="true"] {
+  overflow: hidden;
+}
+
+/* hide scrollbar on horizontal scrollers while keeping function */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
