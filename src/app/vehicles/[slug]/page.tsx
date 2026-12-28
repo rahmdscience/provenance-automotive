@@ -10,6 +10,7 @@ import { SpecTable } from "@/components/vehicle/SpecTable";
 import { VehicleHero } from "@/components/vehicle/VehicleHero";
 import { VehiclePager } from "@/components/vehicle/VehiclePager";
 import { VehicleSubNav, type SubNavItem } from "@/components/vehicle/VehicleSubNav";
+import { VehicleKnowledge } from "@/components/knowledge/VehicleKnowledge";
 import { photos } from "@/data/photos";
 import { formatProduction, getVehicleBySlug, vehicles } from "@/data/vehicles";
 
@@ -64,6 +65,7 @@ const subNavItems: SubNavItem[] = [
   { id: "fakta", index: "05", label: "Fakta", jp: "豆知識" },
   { id: "galeri", index: "06", label: "Galeri", jp: "写真" },
   { id: "terkait", index: "07", label: "Terkait", jp: "関連" },
+  { id: "pengetahuan", index: "08", label: "Pengetahuan", jp: "知識" },
 ];
 
 export default async function VehiclePage({ params }: VehiclePageProps) {
@@ -84,6 +86,7 @@ export default async function VehiclePage({ params }: VehiclePageProps) {
       <FunFacts vehicle={vehicle} />
       <GalleryLightbox vehicle={vehicle} heroPhoto={heroPhoto} />
       <RelatedVehicles vehicle={vehicle} />
+      <VehicleKnowledge vehicle={vehicle} />
       <VehiclePager slug={vehicle.slug} />
     </article>
   );

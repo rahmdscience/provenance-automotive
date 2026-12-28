@@ -6,6 +6,7 @@ const navLinks = [
   { href: "/", label: "Home" },
   { href: "/collection", label: "Collection" },
   { href: "/categories", label: "Categories" },
+  { href: "/under-the-hood", label: "Under the Hood" },
   { href: "/about", label: "About" },
 ];
 
@@ -22,6 +23,8 @@ const archiveLinks = [
   { href: "/credits", label: "Kredit foto & lisensi" },
   { href: "/collection?focus=search", label: "Pencarian koleksi" },
   { href: "/categories", label: "Indeks kategori" },
+  { href: "/under-the-hood#kategori", label: "Indeks pengetahuan" },
+  { href: "/under-the-hood#catatan", label: "Catatan editorial" },
 ];
 
 export function SiteFooter() {

@@ -10,6 +10,7 @@ const links = [
   { href: "/", label: "Home", jp: "ホーム" },
   { href: "/collection", label: "Collection", jp: "コレクション" },
   { href: "/categories", label: "Categories", jp: "カテゴリー" },
+  { href: "/under-the-hood", label: "Under the Hood", jp: "機構編" },
   { href: "/about", label: "About", jp: "概要" },
 ];
 
@@ -57,7 +58,7 @@ export function SiteNavbar() {
           </span>
         </Link>
 
-        <nav aria-label="Navigasi utama" className="hidden items-center gap-9 lg:flex">
+        <nav aria-label="Navigasi utama" className="hidden items-center gap-6 lg:flex xl:gap-9">
           {links.map((link) => {
             const active = isActive(pathname, link.href);
             return (

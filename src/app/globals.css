@@ -303,3 +303,443 @@ body[data-scroll-locked="true"] {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/* ==========================================================================
+   UNDER THE HOOD — knowledge archive article typography
+   Scoped to `.knowledge-*` classes so the rest of PROVENANCE is untouched.
+   ========================================================================== */
+
+.knowledge-article {
+  overflow-wrap: anywhere;
+}
+
+.knowledge-wide {
+  width: 100%;
+  max-width: 58rem;
+}
+
+/* Base paragraph inside article prose (also shared by block headings). */
+.knowledge-p {
+  max-width: 46rem;
+  font-size: 1.0625rem;
+  line-height: 1.84;
+  color: rgba(41, 43, 41, 0.86);
+}
+
+@media (min-width: 640px) {
+  .knowledge-p {
+    font-size: 1.09375rem;
+  }
+}
+
+.knowledge-lead {
+  max-width: 46rem;
+  font-size: 1.1875rem;
+  line-height: 1.78;
+  color: var(--color-ink);
+}
+
+@media (min-width: 640px) {
+  .knowledge-lead {
+    font-size: 1.25rem;
+  }
+}
+
+.knowledge-section {
+  margin-top: 4rem;
+}
+
+@media (min-width: 1024px) {
+  .knowledge-section {
+    margin-top: 5rem;
+  }
+}
+
+.knowledge-h2 {
+  max-width: 46rem;
+  margin-top: 0.5rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.55rem, 2.6vw, 2.05rem);
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: 0.006em;
+  text-transform: uppercase;
+  color: var(--color-ink);
+}
+
+.knowledge-h3 {
+  max-width: 46rem;
+  margin-top: 0.25rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 2vw, 1.6rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: 0.008em;
+  text-transform: uppercase;
+  color: var(--color-ink);
+}
+
+/* Lists */
+.knowledge-list {
+  display: flex;
+  max-width: 46rem;
+  flex-direction: column;
+  gap: 0.65rem;
+  list-style: none;
+  padding: 0;
+}
+
+.knowledge-list > li {
+  position: relative;
+  padding-left: 1.5rem;
+  font-size: 1.04rem;
+  line-height: 1.78;
+  color: rgba(41, 43, 41, 0.86);
+}
+
+.knowledge-list > li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.72em;
+  width: 6px;
+  height: 6px;
+  background: var(--color-red);
+}
+
+.knowledge-list-ol {
+  counter-reset: k-list;
+}
+
+.knowledge-list-ol > li {
+  counter-increment: k-list;
+  padding-left: 2.3rem;
+}
+
+.knowledge-list-ol > li::before {
+  content: counter(k-list, decimal-leading-zero);
+  top: 0.18em;
+  width: auto;
+  height: auto;
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  color: var(--color-red);
+}
+
+/* Inline markup */
+.knowledge-cite {
+  display: inline-block;
+  margin-left: 0.12em;
+  font-family: var(--font-mono);
+  font-size: 0.62em;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: var(--color-red);
+  vertical-align: super;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.knowledge-cite:hover,
+.knowledge-cite:focus-visible {
+  background: var(--color-red);
+  color: var(--color-ivory);
+  text-decoration: none;
+}
+
+.knowledge-inline-link {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--color-red);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: color 0.2s ease;
+}
+
+.knowledge-inline-link:hover,
+.knowledge-inline-link:focus-visible {
+  color: var(--color-red);
+}
+
+/* Glossary terms (client disclosure) */
+.knowledge-term-wrap {
+  position: relative;
+  display: inline;
+}
+
+.knowledge-term {
+  display: inline;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px dashed var(--color-red);
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: help;
+}
+
+.knowledge-term:hover {
+  color: var(--color-red);
+}
+
+.knowledge-term-pop {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 6px);
+  z-index: 35;
+  display: block;
+  width: max-content;
+  max-width: min(20rem, 76vw);
+  transform: translateX(-50%);
+  border: 1px solid rgba(242, 235, 221, 0.25);
+  background: var(--color-navy-deep);
+  color: var(--color-ivory);
+  padding: 0.75rem 0.9rem;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 400;
+  line-height: 1.55;
+  letter-spacing: 0;
+  text-transform: none;
+  box-shadow: 0 10px 24px rgba(23, 44, 58, 0.28);
+}
+
+/* Plates, figures and embedded diagrams */
+.knowledge-plate,
+.knowledge-figure {
+  border: 1px solid rgba(41, 43, 41, 0.2);
+  background: var(--color-ivory);
+}
+
+.knowledge-plate-art {
+  padding: clamp(0.6rem, 2vw, 1.4rem);
+}
+
+.knowledge-plate-art svg,
+.knowledge-embedded-diagram svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Formula, analogy, application, notes, takeaways */
+.knowledge-formula,
+.knowledge-analogy,
+.knowledge-application,
+.knowledge-takeaways {
+  border: 1px solid rgba(41, 43, 41, 0.2);
+  background: var(--color-ivory);
+}
+
+.knowledge-on-dark {
+  background-color: var(--color-navy-deep);
+  color: var(--color-ivory);
+  background-image:
+    linear-gradient(to right, rgba(242, 235, 221, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(242, 235, 221, 0.045) 1px, transparent 1px),
+    linear-gradient(to right, rgba(242, 235, 221, 0.09) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(242, 235, 221, 0.09) 1px, transparent 1px);
+  background-size: 20px 20px, 20px 20px, 100px 100px, 100px 100px;
+}
+
+.knowledge-steps ol {
+  list-style: none;
+  margin: 0;
+}
+
+.knowledge-references {
+  margin-top: 4.5rem;
+}
+
+/* ---------- Print stylesheet for knowledge articles ---------- */
+@media print {
+  @page {
+    margin: 16mm 14mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  body::after {
+    display: none !important;
+  }
+
+  body > header,
+  body > footer,
+  body > p.text-vertical {
+    display: none !important;
+  }
+
+  main {
+    display: block !important;
+  }
+
+  .knowledge-aside-print-hide,
+  .knowledge-term-pop {
+    display: none !important;
+  }
+
+  .knowledge-article {
+    max-width: none !important;
+    overflow-wrap: normal !important;
+  }
+
+  .knowledge-p,
+  .knowledge-lead,
+  .knowledge-list > li {
+    max-width: none !important;
+    font-size: 10.5pt !important;
+    line-height: 1.55 !important;
+    color: #000000 !important;
+  }
+
+  .knowledge-lead {
+    font-size: 11.5pt !important;
+  }
+
+  .knowledge-wide {
+    max-width: none !important;
+  }
+
+  .knowledge-section {
+    margin-top: 1.6rem !important;
+  }
+
+  .knowledge-h2 {
+    font-size: 15pt !important;
+    max-width: none !important;
+    break-after: avoid;
+  }
+
+  .knowledge-h3 {
+    font-size: 12pt !important;
+    max-width: none !important;
+    break-after: avoid;
+  }
+
+  .knowledge-cite {
+    color: #000000 !important;
+    text-decoration: none !important;
+  }
+
+  .knowledge-inline-link {
+    color: #000000 !important;
+    text-decoration: none !important;
+  }
+
+  a {
+    color: #000000 !important;
+  }
+
+  /* Flatten the entire article subtree to ink on white for printing. */
+  article .bp-paper-grid,
+  article .bp-surface,
+  article .crop-marks,
+  article .text-vertical {
+    display: none !important;
+  }
+
+  article,
+  article [class*="bg-"] {
+    background: transparent !important;
+    background-image: none !important;
+  }
+
+  article *,
+  article *::before,
+  article *::after {
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  article,
+  article p,
+  article li,
+  article dt,
+  article dd,
+  article h1,
+  article h2,
+  article h3,
+  article span,
+  article a,
+  article td,
+  article th,
+  article figcaption,
+  article button {
+    color: #000000 !important;
+    border-color: #444444 !important;
+  }
+
+  /* Keep small overlay badges legible when their background is flattened. */
+  article [class*="bg-paper/95"],
+  article [class*="bg-ink/85"] {
+    background: #ffffff !important;
+  }
+
+  /* Hero caption: no negative overlap in print, keep it as a plain card. */
+  article header figure figcaption {
+    margin-top: 0.5rem !important;
+    background: #ffffff !important;
+  }
+
+  .knowledge-plate,
+  .knowledge-figure,
+  .knowledge-formula,
+  .knowledge-analogy,
+  .knowledge-application,
+  .knowledge-takeaways,
+  .knowledge-note,
+  .knowledge-glossary,
+  .knowledge-steps li {
+    break-inside: avoid;
+    background: #ffffff !important;
+    color: #000000 !important;
+    border-color: #000000 !important;
+  }
+
+  .knowledge-on-dark,
+  .knowledge-on-dark * {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #000000 !important;
+    border-color: #000000 !important;
+  }
+
+  .knowledge-plate-art {
+    padding: 0.25rem !important;
+  }
+
+  .knowledge-table .overflow-x-auto,
+  .knowledge-table [role="region"] {
+    overflow: visible !important;
+  }
+
+  .knowledge-table table {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+
+  .knowledge-table tr {
+    break-inside: avoid;
+  }
+
+  .knowledge-references {
+    margin-top: 1.8rem !important;
+  }
+
+  .knowledge-references ol {
+    max-width: none !important;
+  }
+
+  .knowledge-references a {
+    word-break: break-all;
+  }
+}

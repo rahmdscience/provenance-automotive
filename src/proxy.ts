@@ -1,35 +1,69 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { knowledgeCategories } from "@/data/under-the-hood/categories";
+import { getKnowledgeArticles } from "@/data/under-the-hood";
 import { vehicles } from "@/data/vehicles";
 
-const knownSlugs = new Set(vehicles.map((vehicle) => vehicle.slug));
+const vehicleSlugs = new Set(vehicles.map((vehicle) => vehicle.slug));
+const articleSlugs = new Set(getKnowledgeArticles().map((article) => article.slug));
+const categorySlugs = new Set(knowledgeCategories.map((category) => category.slug));
 
-/**
- * Archive-route guard for /vehicles/<slug>.
- *
- * The vehicle page is a partially prerendered route (static shell + streamed
- * params), so an unknown slug would first stream the shell with HTTP 200
- * before `notFound()` could react. Rewriting unknown slugs to a path that has
- * no route makes Next.js answer with a deterministic, real 404 (the editorial
- * not-found page) on every request — cold or warm — while the URL stays put.
- */
-export function proxy(request: NextRequest) {
-  const match = /^\/vehicles\/([^/]+)\/?$/.exec(request.nextUrl.pathname);
-  if (!match) return NextResponse.next();
-
-  let slug = match[1];
+function decodeSegment(segment: string): string {
   try {
-    slug = decodeURIComponent(slug);
+    return decodeURIComponent(segment);
   } catch {
     /* malformed escape — treat the raw segment as the slug */
+    return segment;
   }
-  if (knownSlugs.has(slug)) return NextResponse.next();
+}
 
+function rewriteToNotFound(request: NextRequest) {
   const url = request.nextUrl.clone();
   url.pathname = "/arsip-tidak-ditemukan";
   url.search = "";
   return NextResponse.rewrite(url);
 }
 
+/**
+ * Archive-route guard for /vehicles/<slug> and the UNDER THE HOOD routes.
+ *
+ * The vehicle page is a partially prerendered route (static shell + streamed
+ * params), so an unknown slug would first stream the shell with HTTP 200
+ * before `notFound()` could react. The knowledge routes use the same guard so
+ * unknown article slugs, unknown category slugs and sub-paths under a category
+ * answer with a deterministic, real 404 (the editorial not-found page) — cold
+ * or warm — while the URL stays put.
+ */
+export function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+
+  const vehicleMatch = /^\/vehicles\/([^/]+)\/?$/.exec(pathname);
+  if (vehicleMatch) {
+    if (vehicleSlugs.has(decodeSegment(vehicleMatch[1]))) return NextResponse.next();
+    return rewriteToNotFound(request);
+  }
+
+  if (!pathname.startsWith("/under-the-hood")) return NextResponse.next();
+
+  // Valid fixed paths: the archive index and the category directory.
+  if (/^\/under-the-hood\/?$/.test(pathname) || /^\/under-the-hood\/category\/?$/.test(pathname)) {
+    return NextResponse.next();
+  }
+
+  const categoryMatch = /^\/under-the-hood\/category\/([^/]+)\/?$/.exec(pathname);
+  if (categoryMatch) {
+    if (categorySlugs.has(decodeSegment(categoryMatch[1]))) return NextResponse.next();
+    return rewriteToNotFound(request);
+  }
+
+  const articleMatch = /^\/under-the-hood\/([^/]+)\/?$/.exec(pathname);
+  if (articleMatch) {
+    if (articleSlugs.has(decodeSegment(articleMatch[1]))) return NextResponse.next();
+    return rewriteToNotFound(request);
+  }
+
+  return NextResponse.next();
+}
+
 export const config = {
-  matcher: ["/vehicles/:path*"],
+  matcher: ["/vehicles/:path*", "/under-the-hood/:path*"],
 };
