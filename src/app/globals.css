@@ -547,8 +547,8 @@ body[data-scroll-locked="true"] {
   padding: clamp(0.6rem, 2vw, 1.4rem);
 }
 
-.knowledge-plate-art svg,
-.knowledge-embedded-diagram svg {
+.knowledge-plate-art img,
+.knowledge-embedded-diagram img {
   display: block;
   width: 100%;
   height: auto;
@@ -812,6 +812,11 @@ body[data-scroll-locked="true"] {
 
   .knowledge-plate-art {
     padding: 0.25rem !important;
+  }
+
+  .knowledge-plate-art img {
+    width: 100% !important;
+    height: auto !important;
   }
 
   .knowledge-plate-scroll {

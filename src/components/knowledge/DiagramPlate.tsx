@@ -1,5 +1,8 @@
-import { DiagramArt } from "@/data/under-the-hood/diagrams";
 import { diagramMeta, isDiagramId } from "@/data/under-the-hood/diagram-meta";
+import { DiagramImage } from "./DiagramImage";
+
+const PLATE_SIZES =
+  "(min-width: 1350px) 928px, (min-width: 1024px) calc(75vw - 82px), (min-width: 768px) calc(100vw - 64px), 730px";
 
 interface DiagramPlateProps {
   diagramId: string;
@@ -9,9 +12,9 @@ interface DiagramPlateProps {
 }
 
 /**
- * Archival plate framing for the original educational SVG diagrams. Every
- * plate is labelled honestly with its figure number, honesty label and a note
- * that it is not a manufacturer drawing.
+ * Archival plate framing for the educational diagram images. Every plate is
+ * labelled honestly with its figure number, honesty label and a note that it is
+ * not a manufacturer drawing.
  */
 export function DiagramPlate({ diagramId, caption, className = "" }: DiagramPlateProps) {
   if (!isDiagramId(diagramId)) return null;
@@ -31,10 +34,20 @@ export function DiagramPlate({ diagramId, caption, className = "" }: DiagramPlat
         </span>
       </div>
 
-      <div className="knowledge-plate-scroll" tabIndex={0} role="region" aria-label={`Diagram ${meta.figure}: ${meta.title}. Pada layar sempit, geser horizontal untuk melihat seluruh diagram.`}>
+      <div
+        className="knowledge-plate-scroll"
+        tabIndex={0}
+        role="region"
+        aria-label={`Diagram ${meta.figure}: ${meta.title}. Pada layar sempit, geser horizontal untuk melihat seluruh diagram.`}
+      >
         <div className="knowledge-plate-canvas">
           <div className="knowledge-plate-art bg-paper">
-            <DiagramArt id={diagramId} alt={meta.alt} />
+            <DiagramImage
+              diagram={meta}
+              sizes={PLATE_SIZES}
+              className="block w-full"
+              imageClassName="block h-auto w-full"
+            />
           </div>
         </div>
       </div>

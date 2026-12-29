@@ -12,6 +12,7 @@ import { chassisStructures } from "./articles/chassis-structures";
 import { discBrakes } from "./articles/disc-brakes";
 import { getKnowledgeCategory, knowledgeCategories, type KnowledgeCategory } from "./categories";
 import {
+  DIAGRAM_IDS,
   diagramMeta,
   isDiagramId,
   type DiagramId,
@@ -634,6 +635,18 @@ export function validateKnowledgeArchive(): KnowledgeIntegrityIssue[] {
   const seenIds = new Set<string>();
   const seenSlugs = new Set<string>();
   const publishedSlugs = new Set(publishedArticles.map((article) => article.slug));
+
+  for (const id of DIAGRAM_IDS) {
+    const meta = diagramMeta[id];
+    if (!meta.imageBase.startsWith("/images/under-the-hood/") || !meta.imageBase.endsWith("/diagram")) {
+      error(undefined, `Path gambar diagram tidak lazim: ${id}`);
+    }
+    if (!Number.isInteger(meta.width) || meta.width <= 0 || !Number.isInteger(meta.height) || meta.height <= 0) {
+      error(undefined, `Dimensi gambar diagram tidak valid: ${id}`);
+    }
+    if (!meta.alt.trim()) error(undefined, `Diagram tanpa alt text: ${id}`);
+    if (!meta.caption.trim()) error(undefined, `Diagram tanpa caption: ${id}`);
+  }
 
   for (const article of allKnowledgeArticles) {
     const label = article.id || article.slug || "(tanpa id)";

@@ -1,7 +1,7 @@
 import Image from "next/image";
 import type { KnowledgeCardData } from "@/data/under-the-hood";
-import { DiagramArt } from "@/data/under-the-hood/diagrams";
 import { diagramMeta } from "@/data/under-the-hood/diagram-meta";
+import { DiagramImage } from "./DiagramImage";
 
 interface ArticleVisualProps {
   visual: KnowledgeCardData["hero"];
@@ -16,7 +16,7 @@ interface ArticleVisualProps {
 }
 
 /**
- * Card / header visual for an article: archive photograph, original diagram,
+ * Card / header visual for an article: archive photograph, educational diagram,
  * or an honest typographic placeholder when a piece has no visual at all.
  */
 export function ArticleVisual({
@@ -65,10 +65,15 @@ export function ArticleVisual({
 
   const meta = diagramMeta[visual.diagramId];
   return (
-    <div className={`relative flex items-center justify-center overflow-hidden bg-paper ${className}`}>
-      <div className="knowledge-embedded-diagram w-full">
-        <DiagramArt id={visual.diagramId} alt={visual.alt || meta.alt} />
-      </div>
+    <div className={`relative overflow-hidden bg-paper ${className}`}>
+      <DiagramImage
+        diagram={meta}
+        alt={visual.alt || meta.alt}
+        sizes={sizes}
+        priority={priority}
+        className="block h-full w-full"
+        imageClassName="block h-full w-full object-contain"
+      />
     </div>
   );
 }
