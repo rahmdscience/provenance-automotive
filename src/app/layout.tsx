@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, IBM_Plex_Mono, Noto_Sans_JP, Oswald } from "next/font/google";
+import "katex/dist/katex.min.css";
 import "./globals.css";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteNavbar } from "@/components/site/SiteNavbar";

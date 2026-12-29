@@ -19,6 +19,9 @@ interface CategoryPageProps {
   params: Promise<{ slug: string }>;
 }
 
+// Category content depends on the route slug, so allow the segment to block.
+export const instant = false;
+
 export function generateStaticParams() {
   return knowledgeCategories.map((category) => ({ slug: category.slug }));
 }

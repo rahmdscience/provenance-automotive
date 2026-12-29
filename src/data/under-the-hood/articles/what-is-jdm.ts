@@ -6,6 +6,7 @@ import {
   glossary,
   h,
   heroPhoto,
+  interpretation,
   keyTakeaways,
   note,
   p,
@@ -45,7 +46,7 @@ export const whatIsJdm: KnowledgeArticle = {
   order: 8,
   author: "Rahmad Sains Al Hafidz",
   publishedAt: "2026-12-14",
-  updatedAt: "2026-12-24",
+  updatedAt: "2026-12-28",
   hero: heroPhoto(
     "toyota-supra-mk4",
     "hero",
@@ -53,8 +54,8 @@ export const whatIsJdm: KnowledgeArticle = {
     "Toyota Supra MK4 (arsip PRV-011): salah satu ikon performa Jepang era 1990-an dengan mesin 2JZ-GTE twin-turbo.",
   ),
   intro: [
-    "Kata **JDM** sekarang mudah ditemukan di stiker, judul video, dan obrolan komunitas. Namun singkatan itu sering dipakai longgar. Secara harfiah JDM berarti **Japanese Domestic Market** — pasar domestik Jepang: kendaraan, suku cadang, atau spesifikasi yang dirancang untuk dijual di Jepang.",
-    "Dari definisi itu berkembang cerita yang lebih luas: mobil Jepang era 1980-an dan 1990-an yang ringan, cerdas, dan penuh kepribadian; kebijakan pembatasan tenaga yang diiklankan; serta gelombang budaya yang membuat nama seperti Skyline GT-R, Supra, dan RX-7 dikenal di seluruh dunia.",
+    "Kata **JDM** sekarang mudah ditemukan di stiker, judul video, dan obrolan komunitas. Namun singkatan itu sering dipakai longgar. Toyota Automobile Museum mencatat bahwa JDM adalah singkatan dari **Japan Domestic Market** — pasar domestik Jepang. [[ref:toyota-museum]]",
+    "Dari definisi itu berkembang cerita yang lebih luas: mobil Jepang era 1980-an dan 1990-an yang ringan, cerdas, dan penuh kepribadian; kebijakan pembatasan tenaga yang diiklankan; serta gelombang budaya yang membuat nama seperti Skyline GT-R, Supra, dan RX-7 dikenal di seluruh dunia. [[ref:toyota-museum]]",
   ],
   sections: [
     {
@@ -66,16 +67,16 @@ export const whatIsJdm: KnowledgeArticle = {
           "Toyota Automobile Museum menggelar pameran **“What’s JDM? – The Timeless Allure of Japan’s Rad Era Cars”** pada 3 Oktober 2025 hingga 5 April 2026. Pameran itu menyoroti mobil-mobil Jepang dari era Rad, dengan contoh seperti Toyota Sprinter Trueno 1986, Nissan Skyline GT-R 1989, dan Mazda efini RX-7 1991. [[ref:toyota-museum]]",
         ),
         p(
-          "Dalam pemakaian paling tepat, JDM merujuk pada **spesifikasi pasar domestik Jepang**. Sebuah model yang dijual di Jepang dapat berbeda dari versi ekspornya dalam hal mesin, transmisi, trim, lampu, dan perlengkapan. Karena itu menyebut semua mobil Jepang sebagai “JDM” tidak akurat, begitu pula menyebut semua mobil yang dimodifikasi dengan gaya Jepang sebagai JDM.",
+          "Museum tersebut menjelaskan bahwa bagi penggemar di luar Jepang, JDM juga merujuk pada budaya mengkustomisasi model ekspor agar menyerupai spesifikasi JDM atau mengimpor mobil langsung dari Jepang. Ini menunjukkan bahwa versi untuk pasar Jepang dan versi ekspor adalah dua hal yang tidak selalu sama; menyebut semua mobil Jepang sebagai “JDM” berarti mengaburkan perbedaan itu. [[ref:toyota-museum]]",
         ),
         ul(
-          "**JDM sebagai pasar:** kendaraan atau suku cadang yang ditujukan untuk pasar Jepang.",
-          "**JDM sebagai spesifikasi:** versi model dengan mesin atau trim yang hanya (atau terutama) dijual di Jepang.",
-          "**JDM sebagai budaya:** minat global terhadap mobil Jepang era 1980–1990-an, termasuk gaya modifikasi dan media yang mempopulerkannya.",
+          "**JDM sebagai pasar:** kendaraan atau suku cadang yang ditujukan untuk pasar Jepang. [[ref:toyota-museum]]",
+          "**JDM sebagai spesifikasi:** versi model untuk pasar domestik Jepang, yang oleh penggemar luar Jepang dibedakan dari model ekspor. [[ref:toyota-museum]]",
+          "**JDM sebagai budaya:** minat global terhadap mobil Jepang era Rad, termasuk kebiasaan mengkustomisasi atau mengimpor mobil dari Jepang. [[ref:toyota-museum]]",
         ),
         note(
           "Bukan sinonim “mobil Jepang”",
-          "Mobil Jepang yang dijual di Eropa atau Amerika adalah mobil Jepang, tetapi belum tentu JDM. Sebaliknya, istilah JDM di komunitas luar Jepang sering dipakai lebih longgar untuk gaya atau budaya. Sebutkan konteksnya agar tidak rancu.",
+          "Mobil Jepang yang dijual di Eropa atau Amerika adalah mobil Jepang, tetapi belum tentu JDM. Sebaliknya, istilah JDM di komunitas luar Jepang sering dipakai lebih longgar untuk gaya atau budaya. Sebutkan konteksnya agar tidak rancu. [[ref:toyota-museum]]",
           "important",
         ),
       ],
@@ -86,15 +87,15 @@ export const whatIsJdm: KnowledgeArticle = {
       heading: "Ekosistem yang membentuk era Rad",
       content: [
         p(
-          "Era Rad tidak muncul dari satu faktor. Ada regulasi, insentif industri, pasar domestik yang besar, dan persaingan antar-produsen yang mendorong teknologi ke mobil produksi. Tiga titik yang paling sering dikutip adalah batas tenaga, kategori kei, dan panggung balap.",
+          "Toyota Automobile Museum menggambarkan era Rad sebagai periode 1980-an dan 1990-an ketika produsen Jepang menantang diri memasukkan teknologi kelas dunia ke mobil mereka, mengomersialkan inovasi seperti kontrol elektronik dan mesin berperforma tinggi. [[ref:toyota-museum]] Artikel ini menyoroti tiga titik yang sering dikaitkan dengan periode itu: batas tenaga, kategori kei, dan panggung balap.",
         ),
         diagram("jdm-timeline"),
         h("Batas sukarela 280 PS"),
         p(
-          "Sekitar tahun 1989, industri otomotif Jepang menerapkan pembatasan sukarela pada tenaga yang **diiklankan** untuk mobil penumpang: sekitar 280 PS (sekitar 276 hp atau 206 kW). Menurut pemberitaan Response.jp, pembatasan itu dimulai sekitar 1989 dan dicabut pada 2004. [[ref:response-280]]",
+          "Response.jp memberitakan bahwa pembatasan sukarela pada tenaga yang **diiklankan** untuk mobil penumpang Jepang berlaku mulai 1990 dan dicabut pada 2004. Angkanya sekitar 280 PS, setara sekitar 276 hp mekanis atau 206 kW dengan faktor konversi NIST. [[ref:response-280]] [[ref:nist-hp]]",
         ),
         p(
-          "Penting memahami kata “diiklankan”. Angka 280 PS menjadi batas atas yang dipublikasikan, bukan berarti setiap mobil performa Jepang menghasilkan angka yang sama persis. Perbedaan torsi, kurva tenaga, bobot, dan sasis tetap membuat karakter tiap mobil berbeda. Setelah batas dicabut, beberapa model generasi berikutnya mengiklankan tenaga lebih besar.",
+          "Penting memahami kata “diiklankan”. Angka 280 PS menjadi batas atas yang dipublikasikan, bukan berarti setiap mobil performa Jepang menghasilkan angka yang sama persis. Perbedaan torsi, kurva tenaga, bobot, dan sasis tetap membuat karakter tiap mobil berbeda.",
         ),
         h("Kategori kei"),
         p(
@@ -102,7 +103,7 @@ export const whatIsJdm: KnowledgeArticle = {
         ),
         h("Balap sebagai pembentuk reputasi"),
         p(
-          "Kemenangan Mazda 787B di Le Mans 1991 menempatkan teknologi Jepang di puncak balap ketahanan. Di ranah touring car, homologasi Group A membuat mobil jalan raya seperti Skyline GT-R R32 harus diproduksi dalam jumlah besar sebelum bisa berlomba. [[ref:mazda-787b]]",
+          "Mazda 787B menjadi mobil Jepang pertama yang memenangkan Le Mans secara keseluruhan pada 1991, dengan sasis 787B-002 menempuh 362 lap. [[ref:mazda-787b]] Prestasi ini menjadi salah satu bukti publik atas klaim kompetensi teknik Jepang pada periode tersebut.",
         ),
       ],
     },
@@ -112,10 +113,10 @@ export const whatIsJdm: KnowledgeArticle = {
       heading: "Mengapa batas 280 PS tidak membuat semua mobil sama",
       content: [
         p(
-          "Jika tenaga puncak semua mobil dibatasi sekitar 280 PS, apa yang membedakan mereka? Jawabannya ada pada **kurva tenaga**, **torsi**, **bobot**, **transmisi**, dan **aerodinamika**. Dua mobil dengan tenaga puncak sama dapat memiliki karakter sangat berbeda bila satu menghasilkan torsi besar pada 3.600 rpm dan yang lain baru mencapai puncak di atas 6.000 rpm.",
+          "Jika tenaga puncak semua mobil dibatasi sekitar 280 PS, apa yang membedakan mereka? Jawabannya ada pada **kurva tenaga**, **torsi**, **bobot**, **transmisi**, dan **aerodinamika**. Dua mobil dengan tenaga puncak sama dapat memiliki karakter sangat berbeda bila satu menghasilkan torsi besar pada 3.600 rpm dan yang lain baru mencapai puncak di atas 6.000 rpm. [[ref:toyota-museum]]",
         ),
         p(
-          "Dari hubungan P = τω, tenaga puncak 280 PS pada putaran tertentu menyiratkan torsi tertentu pada putaran itu. Namun tenaga puncak hanya satu titik. Bagian kurva yang penting untuk berkendara sehari-hari adalah seberapa lebar rentang putaran di mana mesin menghasilkan tenaga dan torsi yang cukup. Inilah sebabnya era 280 PS tetap melahirkan mobil dengan kepribadian beragam: ada yang mengandalkan torsi rendah dari mesin turbo, ada yang mengandalkan putaran tinggi mesin naturally aspirated.",
+          "Dari hubungan [[tex:P = \\tau\\omega]], tenaga puncak 280 PS pada putaran tertentu menyiratkan torsi tertentu pada putaran itu. [[ref:ost-rotpower]] Namun tenaga puncak hanya satu titik. Bagian kurva yang penting untuk berkendara sehari-hari adalah seberapa lebar rentang putaran di mana mesin menghasilkan tenaga dan torsi yang cukup. Inilah sebabnya era 280 PS tetap melahirkan mobil dengan kepribadian beragam: ada yang mengandalkan torsi rendah dari mesin turbo, ada yang mengandalkan putaran tinggi mesin naturally aspirated.",
         ),
         table({
           caption: "Contoh spesifikasi arsip di sekitar era 280 PS",
@@ -157,6 +158,10 @@ export const whatIsJdm: KnowledgeArticle = {
           vehicleSlug: "toyota-supra-mk4",
           text: "Supra MK4 dengan 2JZ-GTE dan RX-7 FD3S dengan 13B-REW menunjukkan dua pendekatan berbeda menuju performa tinggi: inline-six twin-turbo dan rotary twin-turbo. Starlet GT Turbo mewakili sisi lain budaya Jepang: hot hatch kecil dan ringan yang tidak membutuhkan tenaga raksasa untuk menyenangkan.",
         }),
+        interpretation(
+          "Penilaian editorial: mengapa mobil-mobil ini menjadi ikon budaya",
+          "Menurut penilaian redaksi, daya tarik ikon era Rad tidak hanya berasal dari angka tenaga. Kombinasi teknologi yang tidak lazim, proporsi bodi yang khas, dan cerita kompetisi memberi bahan bakar bagi budaya penggemar di luar Jepang. Pernyataan ini adalah interpretasi editorial atas konteks pameran Toyota Automobile Museum, bukan klaim bahwa semua penggemar menilai mobil dengan ukuran yang sama.",
+        ),
         table({
           caption: "Peta singkat koleksi Jepang di arsip",
           columns: ["Kendaraan", "Tahun arsip", "Ciri khas"],
@@ -193,32 +198,30 @@ export const whatIsJdm: KnowledgeArticle = {
       kicker: "06 / TECHNICAL INSIGHT",
       heading: "Mengapa JDM tetap relevan — dan di mana mitosnya",
       content: [
-        p(
-          "Daya tarik JDM terletak pada kombinasi teknologi, keterbatasan, dan konteks budaya. Batas 280 PS memaksa produsen bersaing di luar angka tenaga: respons, sasis, bobot, dan penyetelan. Kategori kei menunjukkan bahwa mobil kecil pun bisa menjadi objek rekayasa serius. Balap ketahanan dan touring car memberi bukti publik atas klaim performa.",
-        ),
-        p(
-          "Mitos yang perlu dihindari: pertama, anggapan bahwa semua mobil Jepang adalah JDM. Kedua, anggapan bahwa semua mobil JDM memiliki 280 PS persis. Ketiga, anggapan bahwa label JDM otomatis membuat sebuah mobil langka, cepat, atau lebih baik. Banyak versi JDM adalah mobil ekonomi biasa; nilai budayanya datang dari konteks, bukan hanya dari performa.",
+        interpretation(
+          "Penilaian editorial: daya tarik dan mitos JDM",
+          "Menurut penilaian redaksi, daya tarik JDM terletak pada kombinasi teknologi, keterbatasan regulasi, dan konteks budaya yang dijelaskan Toyota Automobile Museum. Namun ada mitos yang perlu dihindari: anggapan bahwa semua mobil Jepang adalah JDM, bahwa semua mobil JDM memiliki 280 PS persis, atau bahwa label JDM otomatis membuat mobil langka, cepat, atau lebih baik. Banyak versi JDM adalah mobil ekonomi biasa; nilai budayanya datang dari konteks, bukan hanya dari performa. Ini adalah interpretasi editorial, bukan klaim statistik tentang seluruh pasar.",
         ),
         glossary(
           {
-            term: "JDM (Japanese Domestic Market)",
-            definition: "Pasar domestik Jepang; juga dipakai untuk kendaraan atau suku cadang yang ditujukan bagi pasar tersebut.",
+            term: "JDM (Japan Domestic Market)",
+            definition: "Pasar domestik Jepang; juga dipakai untuk kendaraan atau suku cadang yang ditujukan bagi pasar tersebut. [[ref:toyota-museum]]",
           },
           {
             term: "Era Rad",
-            definition: "Sebutan yang dipakai Toyota Automobile Museum untuk gelombang mobil Jepang yang menjadi ikon budaya pada 1980–1990-an.",
+            definition: "Sebutan yang dipakai Toyota Automobile Museum untuk gelombang mobil Jepang yang menjadi ikon budaya pada 1980–1990-an. [[ref:toyota-museum]]",
           },
           {
             term: "Batas sukarela 280 PS",
-            definition: "Pembatasan tenaga yang diiklankan oleh industri Jepang sekitar 280 PS, berlaku sekitar 1989 hingga dicabut pada 2004.",
+            definition: "Pembatasan tenaga yang diiklankan oleh industri Jepang sekitar 280 PS, berlaku 1990 hingga dicabut pada 2004. [[ref:response-280]]",
           },
           {
             term: "Kei car",
-            definition: "Kategori kendaraan kecil Jepang dengan batas kapasitas 660 cc dan dimensi maksimum 3,4 × 1,48 × 2,0 m.",
+            definition: "Kategori kendaraan kecil Jepang dengan batas kapasitas 660 cc dan dimensi maksimum 3,4 × 1,48 × 2,0 m. [[ref:kei-assoc]]",
           },
           {
             term: "Spesifikasi ekspor",
-            definition: "Versi kendaraan yang disesuaikan untuk pasar di luar Jepang; dapat berbeda dari versi JDM.",
+            definition: "Versi kendaraan yang disesuaikan untuk pasar di luar Jepang; dapat berbeda dari versi JDM. [[ref:toyota-museum]]",
           },
         ),
         note(
@@ -234,11 +237,11 @@ export const whatIsJdm: KnowledgeArticle = {
       heading: "Yang perlu diingat",
       content: [
         keyTakeaways(
-          "JDM berarti Japanese Domestic Market: kendaraan atau suku cadang untuk pasar Jepang, bukan sinonim semua mobil Jepang.",
-          "Toyota Automobile Museum memakai istilah era Rad untuk gelombang mobil Jepang ikonik yang dipamerkan dalam “What’s JDM?” (2025–2026).",
-          "Pembatasan sukarela sekitar 280 PS berlaku sekitar 1989–2004 dan hanya membatasi tenaga yang diiklankan.",
-          "Kategori kei membatasi kapasitas 660 cc dan dimensi 3,4 × 1,48 × 2,0 m sejak aturan saat ini berlaku pada 1998.",
-          "Dengan tenaga puncak yang sama, karakter mobil tetap berbeda karena torsi, kurva tenaga, bobot, gir, dan penggerak.",
+          "JDM berarti Japan Domestic Market: kendaraan atau suku cadang untuk pasar Jepang, bukan sinonim semua mobil Jepang. [[ref:toyota-museum]]",
+          "Toyota Automobile Museum memakai istilah era Rad untuk gelombang mobil Jepang ikonik yang dipamerkan dalam “What’s JDM?” (2025–2026). [[ref:toyota-museum]]",
+          "Pembatasan sukarela sekitar 280 PS berlaku 1990–2004 dan hanya membatasi tenaga yang diiklankan. [[ref:response-280]]",
+          "Kategori kei membatasi kapasitas 660 cc dan dimensi 3,4 × 1,48 × 2,0 m sejak aturan saat ini berlaku pada 1998. [[ref:kei-assoc]]",
+          "Dengan tenaga puncak yang sama, karakter mobil tetap berbeda karena torsi, kurva tenaga, bobot, gir, dan penggerak. [[ref:ost-rotpower]]",
           "Melekatkan label JDM tidak otomatis membuat mobil langka, cepat, atau lebih baik.",
         ),
       ],
@@ -259,16 +262,16 @@ export const whatIsJdm: KnowledgeArticle = {
       authorOrOrganization: "Toyota Automobile Museum",
       publisher: "Toyota Automobile Museum",
       publicationDate: "2025-10-03",
-      accessedAt: "2026-12-24",
+      accessedAt: "2026-12-28",
       url: "https://toyota-automobile-museum.jp/en/event/detail/9162.html",
       referenceType: "Institutional Source",
     }),
     ref("response-280", {
-      title: "280馬力規制の功罪 — Response",
+      title: "280馬力規制ついに撤廃…“行政指導”の裏事情を探る — Response",
       authorOrOrganization: "Response.jp",
       publisher: "Response",
       publicationDate: "2004-08-06",
-      accessedAt: "2026-12-24",
+      accessedAt: "2026-12-28",
       url: "https://response.jp/article/2004/08/06/62774.html",
       referenceType: "Other",
     }),
@@ -276,17 +279,33 @@ export const whatIsJdm: KnowledgeArticle = {
       title: "What is a Kei car?",
       authorOrOrganization: "Japan Kei Car Inspection Association",
       publisher: "Kei Kensyo",
-      accessedAt: "2026-12-24",
+      accessedAt: "2026-12-28",
       url: "https://www.keikenkyo.or.jp/information/knowledge/what.html",
       referenceType: "Institutional Source",
     }),
     ref("mazda-787b", {
-      title: "Mazda 787B — Le Mans",
+      title: "Mazda 787B — Winning Drivers & Team",
       authorOrOrganization: "Mazda Motor Corporation",
       publisher: "Mazda",
-      accessedAt: "2026-12-24",
+      accessedAt: "2026-12-28",
       url: "https://www.mazda.com/en/experience/mspr/motorsports/lemans/mazda787b/",
       referenceType: "Official Documentation",
+    }),
+    ref("nist-hp", {
+      title: "NIST Guide to the SI, Appendix B.8: Factors for Units Listed Alphabetically",
+      authorOrOrganization: "National Institute of Standards and Technology",
+      publisher: "NIST",
+      accessedAt: "2026-12-28",
+      url: "https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b8",
+      referenceType: "Official Documentation",
+    }),
+    ref("ost-rotpower", {
+      title: "University Physics Volume 1 — 10.8 Work and Power for Rotational Motion",
+      authorOrOrganization: "OpenStax",
+      publisher: "Rice University",
+      accessedAt: "2026-12-28",
+      url: "https://openstax.org/books/university-physics-volume-1/pages/10-8-work-and-power-for-rotational-motion",
+      referenceType: "Book",
     }),
   ],
 };

@@ -516,6 +516,33 @@ body[data-scroll-locked="true"] {
   background: var(--color-ivory);
 }
 
+.knowledge-plate-scroll {
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(41, 43, 41, 0.35) transparent;
+  -webkit-overflow-scrolling: touch;
+}
+
+.knowledge-plate-scroll:focus-visible {
+  outline: 2px solid var(--color-red);
+  outline-offset: -2px;
+}
+
+.knowledge-plate-scroll::-webkit-scrollbar {
+  height: 8px;
+}
+
+.knowledge-plate-scroll::-webkit-scrollbar-thumb {
+  background: rgba(41, 43, 41, 0.35);
+}
+
+.knowledge-plate-canvas {
+  min-width: 0;
+}
+
 .knowledge-plate-art {
   padding: clamp(0.6rem, 2vw, 1.4rem);
 }
@@ -525,6 +552,38 @@ body[data-scroll-locked="true"] {
   display: block;
   width: 100%;
   height: auto;
+}
+
+.knowledge-plate-hint {
+  display: none;
+  align-items: center;
+  gap: 0.45rem;
+  border-top: 1px dashed rgba(41, 43, 41, 0.22);
+  background: var(--color-paper);
+  padding: 0.55rem 0.9rem;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.knowledge-plate-hint span {
+  color: var(--color-red);
+  font-size: 12px;
+  line-height: 1;
+}
+
+/* On phones, keep diagrams at a readable scale inside a horizontal scroller
+   instead of shrinking 800×460 plates down to unreadable labels. */
+@media (max-width: 767px) {
+  .knowledge-plate-canvas {
+    width: 730px;
+  }
+
+  .knowledge-plate-hint {
+    display: flex;
+  }
 }
 
 /* Formula, analogy, application, notes, takeaways */
@@ -550,6 +609,44 @@ body[data-scroll-locked="true"] {
 .knowledge-steps ol {
   list-style: none;
   margin: 0;
+}
+
+/* LaTeX via KaTeX (server-rendered; CSS + fonts imported in root layout) */
+.knowledge-tex-inline {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: -0.12em;
+  line-height: 1.2;
+  color: inherit;
+}
+
+.knowledge-tex-inline .katex {
+  font-size: 1.02em;
+}
+
+.knowledge-tex-display {
+  display: block;
+  width: 100%;
+}
+
+.knowledge-tex-display .katex-display {
+  margin: 0;
+  padding: 0;
+  font-size: clamp(1.2rem, 2.8vw, 1.85rem);
+  color: var(--color-ink);
+}
+
+.knowledge-tex-display .katex-display > .katex {
+  white-space: nowrap;
+}
+
+.knowledge-formula-symbol .katex {
+  font-size: 1.05em;
+}
+
+.knowledge-formula-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(41, 43, 41, 0.25) transparent;
 }
 
 .knowledge-references {
@@ -717,9 +814,31 @@ body[data-scroll-locked="true"] {
     padding: 0.25rem !important;
   }
 
-  .knowledge-table .overflow-x-auto,
-  .knowledge-table [role="region"] {
+  .knowledge-plate-scroll {
     overflow: visible !important;
+  }
+
+  .knowledge-plate-canvas {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .knowledge-plate-hint {
+    display: none !important;
+  }
+
+  .knowledge-table .overflow-x-auto,
+  .knowledge-table [role="region"],
+  .knowledge-formula-scroll {
+    overflow: visible !important;
+  }
+
+  .knowledge-tex-display .katex-display {
+    font-size: 13pt !important;
+  }
+
+  .knowledge-tex-display .katex-display > .katex {
+    white-space: normal !important;
   }
 
   .knowledge-table table {

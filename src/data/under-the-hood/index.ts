@@ -591,6 +591,33 @@ function isValidHttpUrl(value: string): boolean {
   }
 }
 
+/** KaTeX treats unescaped braces as grouping; escaped braces are literal text. */
+function hasBalancedBraces(tex: string): boolean {
+  let depth = 0;
+  for (let i = 0; i < tex.length; i += 1) {
+    const char = tex[i];
+    if (char === "\\") {
+      i += 1;
+      continue;
+    }
+    if (char === "{") depth += 1;
+    else if (char === "}") {
+      depth -= 1;
+      if (depth < 0) return false;
+    }
+  }
+  return depth === 0;
+}
+
+function latexIssue(tex: string): string | null {
+  const trimmed = tex.trim();
+  if (!trimmed) return "ekspresi LaTeX kosong";
+  if (/\$/.test(trimmed)) return "memakai pembatas $ yang tidak didukung";
+  if (/(^|[^\\])%/.test(trimmed)) return "mengandung karakter % mentah";
+  if (!hasBalancedBraces(trimmed)) return "kurung kurawal tidak seimbang";
+  return null;
+}
+
 /**
  * Validates ids, slugs, categories, dates, references, diagram ids, image
  * references, inline markers and internal links. Errors mean a published
@@ -610,6 +637,8 @@ export function validateKnowledgeArchive(): KnowledgeIntegrityIssue[] {
 
   for (const article of allKnowledgeArticles) {
     const label = article.id || article.slug || "(tanpa id)";
+    const citedRefIds = new Set<string>();
+    let interpretationCount = 0;
 
     if (seenIds.has(article.id)) error(label, `ID artikel duplikat: ${article.id}`);
     seenIds.add(article.id);
@@ -726,6 +755,27 @@ export function validateKnowledgeArchive(): KnowledgeIntegrityIssue[] {
             }
           }
         }
+        if (block.type === "formula") {
+          const expressionIssue = latexIssue(block.expression);
+          if (expressionIssue) {
+            error(label, `Ekspresi formula "${block.name}" di section ${section.id}: ${expressionIssue}.`);
+          }
+          for (const variable of block.variables) {
+            const symbolIssue = latexIssue(variable.symbol);
+            if (symbolIssue) {
+              error(label, `Simbol formula "${block.name}" di section ${section.id}: ${symbolIssue}.`);
+            }
+          }
+        }
+        if (block.type === "analogy") {
+          if (!block.analogy.trim()) error(label, `Analogi tanpa teks di section ${section.id}.`);
+          if (!block.mapping.trim()) error(label, `Analogi tanpa pemetaan di section ${section.id}.`);
+          if (!block.limit.trim()) error(label, `Analogi tanpa penjelasan batas di section ${section.id}.`);
+        }
+        if (block.type === "note" && block.variant === "interpretation") {
+          interpretationCount += 1;
+          if (!block.text.trim()) error(label, `Blok interpretasi editorial kosong di section ${section.id}.`);
+        }
       }
     }
 
@@ -743,7 +793,21 @@ export function validateKnowledgeArchive(): KnowledgeIntegrityIssue[] {
     const prose = articleProseStrings(article);
     for (const text of prose) {
       for (const match of text.matchAll(/\[\[ref:([^\]]+)\]\]/g)) {
-        if (!refIds.has(match[1])) error(label, `Inline ref tidak ada di daftar referensi: ${match[1]}`);
+        if (!refIds.has(match[1])) {
+          error(label, `Inline ref tidak ada di daftar referensi: ${match[1]}`);
+        } else {
+          citedRefIds.add(match[1]);
+        }
+      }
+      const texMarkers = [...text.matchAll(/\[\[tex:([\s\S]*?)\]\]/g)];
+      for (const match of texMarkers) {
+        const issue = latexIssue(match[1]);
+        if (issue) {
+          error(label, `Inline LaTeX tidak valid: ${issue} (${match[0].slice(0, 60)}).`);
+        }
+      }
+      if ((text.match(/\[\[tex:/g) ?? []).length > texMarkers.length) {
+        error(label, "Penanda [[tex:...]] tidak ditutup atau rusak.");
       }
       for (const slug of collectInlineArticleSlugs(text)) {
         if (slug === article.slug) error(label, "Inline art merujuk artikel sendiri.");
@@ -760,6 +824,14 @@ export function validateKnowledgeArchive(): KnowledgeIntegrityIssue[] {
       }
     }
 
+    for (const reference of article.references) {
+      if (!citedRefIds.has(reference.id)) {
+        error(label, `Referensi tidak dikutip di teks artikel: ${reference.id}`);
+      }
+    }
+    if (interpretationCount === 0) {
+      warn(label, "Tidak ada blok interpretasi editorial eksplisit (variant interpretation).");
+    }
   }
 
   return issues;

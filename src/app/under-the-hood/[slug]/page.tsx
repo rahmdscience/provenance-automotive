@@ -28,6 +28,10 @@ interface ArticlePageProps {
   params: Promise<{ slug: string }>;
 }
 
+// Full article content depends on the route slug, so this segment is allowed to
+// block during client navigation instead of sharing an App Shell across links.
+export const instant = false;
+
 export function generateStaticParams() {
   return getKnowledgeArticles().map((article) => ({ slug: article.slug }));
 }

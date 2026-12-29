@@ -33,8 +33,8 @@ Untuk mencoba di runtime Workers secara lokal: `npm run preview`. Untuk deploy d
 | `src/components/home` | Hero, koleksi unggulan, indeks kategori, statistik arsip, teaser about |
 | `src/components/collection` | Peramban koleksi berbasis query string (cari, filter, urut, grid/daftar) |
 | `src/components/vehicle` | Hero kendaraan, sub-nav scroll-spy, spesifikasi, gambar teknik + lightbox, fakta, galeri + lightbox, kendaraan terkait, pager |
-| `src/components/knowledge` | Komponen UNDER THE HOOD: masthead, artikel unggulan, indeks kategori, peramban arsip, catatan editorial, blok artikel, daftar isi, aksi baca, rujukan, artikel/kendaraan terkait, pager |
-| `src/data/under-the-hood/` | Kategori, 10 berkas pengetahuan (`articles/`), 10 diagram SVG asli (`diagrams*.tsx`, `diagram-meta.ts`), helper blok, validasi, dan selektor relasi (`index.ts`, `format.ts`, `types.ts`) |
+| `src/components/knowledge` | Komponen UNDER THE HOOD: masthead, artikel unggulan, indeks kategori, peramban arsip, catatan editorial, blok artikel (termasuk catatan interpretasi editorial), renderer rujukan, teks inline, `Tex` (KaTeX), daftar isi, aksi baca, artikel/kendaraan terkait, pager |
+| `src/data/under-the-hood/` | Kategori, 10 berkas pengetahuan (`articles/`), 10 diagram SVG asli (`diagrams*.tsx`, `diagram-meta.ts`), primitif SVG (`svg-primitives.tsx`), helper blok, validasi, dan selektor relasi (`index.ts`, `format.ts`, `types.ts`) |
 | `src/data/vehicles.ts` | 12 entri kendaraan (PRV-001 … PRV-012), spesifikasi, sejarah, fakta, sumber |
 | `src/data/photos.ts` | 92 foto Wikimedia Commons beserta penulis, lisensi, dan URL sumber |
 | `src/data/categories.ts`, `stats.ts` | 8 kategori dan agregasi statistik |
@@ -67,16 +67,18 @@ Rute dibangun sebagai konten statis (SSG). `src/proxy.ts` menjaga `/vehicles/:sl
 
 - `types.ts` — tipe `KnowledgeArticle`, `ArticleBlock` (15 jenis blok: paragraf, heading, daftar, langkah, tabel, catatan, rumus, analogi, penerapan, glosarium, poin kunci, gambar, diagram, artikel terkait, kendaraan terkait), `ArticleHero`, `ArticleReference`, dll.
 - `categories.ts` — 7 kategori tetap dengan `slug`, `code` (ENG, FND, AER, HIS, MOT, CUL, MFG), `name` (kicker Inggris), `label` (Indonesia), deskripsi, topik, dan glyph SVG.
-- `articles/*.ts` — satu berkas per artikel, memakai helper dari `helpers.ts` (aman terhadap teks: tanpa HTML mentah, tanpa `dangerouslySetInnerHTML`).
-- `diagrams*.tsx` + `diagram-meta.ts` — 10 diagram edukasi SVG asli PROVENANCE, masing-masing berlabel jujur `Educational Diagram` / `Simplified Technical Illustration` / `Conceptual Schematic` dan menyatakan bukan gambar teknik pabrikan.
-- `index.ts` — selektor publik, pencarian, relasi artikel↔kendaraan dua arah, dan `knowledgeIntegrityReport` untuk validasi integritas data.
+- `articles/*.ts` — satu berkas per artikel, memakai helper dari `helpers.ts` (aman terhadap teks: tanpa HTML mentah; `dangerouslySetInnerHTML` hanya dipakai `Tex.tsx` untuk keluaran KaTeX dari data lokal bertipe dengan `trust: false`).
+- **Kutipan & pembedaan klaim** — klaim teknis faktual memakai penanda `[[ref:<id>]]` yang dirender menjadi tautan nomor ke daftar rujukan. Setiap rujukan wajib dikutip minimal sekali di dalam teks. Penilaian atau opini redaksi ditulis sebagai blok `note` bervariant `"interpretation"`, dirender dengan label **Interpretasi Editorial** agar tidak dibaca sebagai fakta bersumber. Analogi selalu menyertakan bagian `limit` (batas analogi).
+- **Matematika (LaTeX)** — rumus dan simbol ditulis dalam LaTeX lalu dirender di server oleh KaTeX (`katex@0.19.4`, `output: "htmlAndMathml"`, `trust: false`) melalui `Tex.tsx`. Blok `formula` memakai mode display; notasi inline di teks memakai penanda `[[tex:...]]`. Jangan menulis delimiter `$...$` atau tanda `%` mentah; validasi akan menolaknya.
+- `diagrams*.tsx` + `diagram-meta.ts` — 10 diagram edukasi SVG asli PROVENANCE (label sumbu, satuan, alur/panah, dan alt text), masing-masing berlabel jujur `Educational Diagram` / `Simplified Technical Illustration` / `Conceptual Schematic` dan menyatakan bukan gambar teknik pabrikan.
+- `index.ts` — selektor publik, pencarian, relasi artikel↔kendaraan dua arah, dan `knowledgeIntegrityReport` untuk validasi integritas data (referensi tak terkutip, sintaks LaTeX, batas analogi, blok interpretasi, relasi, dan diagram).
 - `format.ts` — estimasi waktu baca (`200` kata/menit), format tanggal aman, `isValidIsoDate`, pembersih markup inline.
 
 ### Menambah berkas pengetahuan
 
 1. Buat `src/data/under-the-hood/articles/<slug>.ts` yang mengekspor `KnowledgeArticle`: `id` baru (`UTH-011`, …), `slug`, `order`, `status` (`"draft"` atau `"published"`), `category` (salah satu id kategori), `title`, `subtitle`, `excerpt`, `contentType`, `difficulty`, `author`, `publishedAt`, `updatedAt` (ISO `YYYY-MM-DD`), `tags`, `hero` (foto arsip dengan `vehicleSlug` + crop, diagram, atau kosong untuk tata letak tipografis), `sections` (7 bagian dengan `id` tetap: `konsep`, `cara-kerja`, `sains`, `penerapan`, `analogi`, `wawasan`, `poin-kunci`), `references`, `relatedArticles`, dan `relatedVehicles`.
 2. Impor artikel baru di `src/data/under-the-hood/index.ts` dan tambahkan ke array `allKnowledgeArticles` (diagram baru didaftarkan di `diagrams.tsx` + `diagram-meta.ts`).
-3. Tulis isi memakai helper blok. Kutipan memakai `[[ref:<id>]]`; rujukan wajib punya `url` sumber yang bisa diverifikasi. Jangan mengarang angka, kutipan, atau tautan; tulis `"Not available"` / `"Not verified"` bila belum terverifikasi.
+3. Tulis isi memakai helper blok. Kutipan memakai `[[ref:<id>]]`; rujukan wajib punya `url` sumber yang bisa diverifikasi dan harus dikutip di dalam teks. Tulis rumus dengan LaTeX (blok `formula` atau `[[tex:...]]` inline). Jangan mengarang angka, kutipan, atau tautan; tulis `"Not available"` / `"Not verified"` bila belum terverifikasi. Opini redaksi dibungkus `interpretation(title, text)`, dan setiap analogi wajib punya `limit`.
 4. Relasi artikel→kendaraan ditulis di `relatedVehicles` (slug kendaraan harus ada); relasi sebaliknya muncul otomatis di halaman kendaraan bagian `#pengetahuan` (sub-nav 08). Artikel terkait boleh menyebut slug artikel lain; bila kosong, selektor memilih artikel sekategori/lain secara aman.
 5. Jalankan `npx tsc --noEmit`, `npx eslint .`, dan `npm run build`. Untuk memeriksa integritas data:
 
@@ -95,6 +97,7 @@ npx --yes tsx -e "import { knowledgeIntegrityReport, getKnowledgeStats } from '.
 ### Aksesibilitas, print, dan QA
 
 - Navigasi utama (desktop & mobile) dan footer memuat tautan UNDER THE HOOD dengan state aktif; halaman kendaraan mendapat bagian `08 Pengetahuan`.
-- Artikel memakai `aria-labelledby`, breadcrumb, tabel dalam region yang bisa difokus, tombol dengan label, `aria-live` untuk umpan balik salin/bagikan, serta menghormati `prefers-reduced-motion`.
-- Stylesheet `@media print` di `src/app/globals.css` menyembunyikan navigasi, daftar isi, aksi, pager, dan blok terkait, lalu meratakan artikel menjadi tinta hitam di atas putih.
-- QA dilakukan dengan `tsc`, ESLint, build produksi, audit Playwright untuk seluruh rute lama dan baru (status, 404, pencarian/filter/urut, URL state, seluruh 10 artikel, 7 kategori, 12 kendaraan, lebar 375/768/1024/1440, reduced-motion, print), lalu build OpenNext + `wrangler deploy --dry-run`.
+- Artikel memakai `aria-labelledby`, breadcrumb, tabel dalam region yang bisa difokus, diagram dalam region yang bisa difokus, tombol dengan label, `aria-live` untuk umpan balik salin/bagikan, serta menghormati `prefers-reduced-motion`.
+- Pada layar di bawah 768 px, diagram 800×460 tidak menyusut sampai teksnya tidak terbaca: pelat diagram memakai kanvas gulir horizontal (sekitar 730 px) dengan region yang bisa difokus, petunjuk “geser diagram”, dan tanpa overflow halaman. Semua label tetap utuh dan dapat dijangkau dengan geser atau keyboard; ukuran huruf diagram pada 375 px tetap sekitar 7–8 px CSS (skala ±0,89).
+- Stylesheet `@media print` di `src/app/globals.css` menyembunyikan navigasi, daftar isi, aksi, pager, blok terkait, dan petunjuk geser diagram, mengembalikan kanvas diagram ke lebar cetak tanpa gulir, lalu meratakan artikel menjadi tinta hitam di atas putih.
+- QA dilakukan dengan `tsc`, ESLint, validasi `knowledgeIntegrityReport`, build produksi, audit Playwright untuk seluruh rute lama dan baru (status, 404, pencarian/filter/urut, URL state, seluruh 10 artikel, 7 kategori, 12 kendaraan, lebar 375/768/1024/1440, reduced-motion, print, KaTeX, kutipan, serta pemeriksaan tumpang-tindih teks diagram), lalu build OpenNext + `wrangler deploy --dry-run`.

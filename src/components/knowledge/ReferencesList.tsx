@@ -31,7 +31,10 @@ export function ReferencesList({
       </h2>
       <p className="mt-3 max-w-[46rem] text-[14px] leading-relaxed text-ink/70">
         Sumber yang dirujuk di dalam berkas ini. Setiap nomor di dalam teks menunjuk ke entri yang
-        sama di daftar berikut; tautan eksternal dibuka di tab baru.
+        sama di daftar berikut; tautan eksternal dibuka di tab baru. Klaim teknis faktual diberi
+        nomor rujukan, sedangkan penilaian redaksi ditandai sebagai{" "}
+        <span className="font-medium text-ink">Interpretasi Editorial</span> dan tidak diperlakukan
+        sebagai fakta bersumber.
       </p>
 
       <ol className="mt-6 max-w-[52rem]">

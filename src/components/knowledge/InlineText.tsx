@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getKnowledgeArticleBySlug } from "@/data/under-the-hood";
 import { getVehicleBySlug } from "@/data/vehicles";
 import { GlossaryTerm } from "./GlossaryTerm";
+import { Tex } from "./Tex";
 
 /**
  * Safe inline renderer for editorial markup. It never uses
@@ -14,6 +15,7 @@ import { GlossaryTerm } from "./GlossaryTerm";
  *   [[ref:id]]                  → superscript link to a numbered reference
  *   [[art:slug|label]]          → link to another published article
  *   [[veh:slug|label]]          → link to a PROVENANCE vehicle
+ *   [[tex:LaTeX]]               → inline mathematical notation rendered by KaTeX
  *   [label](https://…)          → external link
  *
  * Unknown targets degrade to plain text so a missing slug never becomes a
@@ -21,7 +23,7 @@ import { GlossaryTerm } from "./GlossaryTerm";
  */
 
 const INLINE_PATTERN =
-  /\*\*([^*]+)\*\*|\*([^*\n]+)\*|\{\{([^|}]+)\|([^}]+)\}\}|\[\[ref:([^\]]+)\]\]|\[\[art:([^|\]]+)(?:\|([^\]]+))?\]\]|\[\[veh:([^|\]]+)(?:\|([^\]]+))?\]\]|\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g;
+  /\*\*([^*]+)\*\*|\*([^*\n]+)\*|\{\{([^|}]+)\|([^}]+)\}\}|\[\[ref:([^\]]+)\]\]|\[\[art:([^|\]]+)(?:\|([^\]]+))?\]\]|\[\[veh:([^|\]]+)(?:\|([^\]]+))?\]\]|\[\[tex:([^\]]+)\]\]|\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g;
 
 export interface InlineTextProps {
   text: string;
@@ -52,6 +54,7 @@ export function InlineText({ text, refNumbers = {} }: InlineTextProps) {
       artLabel,
       vehSlug,
       vehLabel,
+      texSource,
       linkLabel,
       url,
     ] = match;
@@ -118,6 +121,8 @@ export function InlineText({ text, refNumbers = {} }: InlineTextProps) {
       } else {
         nodes.push(label);
       }
+    } else if (texSource !== undefined) {
+      nodes.push(<Tex key={`x-${key++}`} tex={texSource.trim()} className="knowledge-tex-inline" />);
     } else if (linkLabel !== undefined && url !== undefined) {
       nodes.push(
         <a

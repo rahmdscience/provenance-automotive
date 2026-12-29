@@ -4,17 +4,17 @@ const principles = [
   {
     code: "01",
     title: "Akurasi yang bisa diperiksa",
-    text: "Angka, tanggal, dan klaim teknis diusahakan terlacak ke sumber publik. Bila sebuah nilai belum terverifikasi, berkas menuliskannya sebagai “Not available” atau “Not verified” — bukan menebaknya agar terdengar meyakinkan.",
+    text: "Fakta teknis dan historis diusahakan terlacak ke sumber publik yang bisa dibuka. Bila sebuah nilai belum terverifikasi, berkas menuliskannya sebagai “Not available” atau “Not verified” — bukan menebaknya agar terdengar meyakinkan.",
   },
   {
     code: "02",
     title: "Referensi yang bisa ditelusuri",
-    text: "Setiap berkas mencantumkan daftar rujukan di bagian akhir. Kutipan di dalam teks diberi nomor yang menunjuk langsung ke entri rujukan tersebut, lengkap dengan tautan sumbernya.",
+    text: "Setiap berkas mencantumkan daftar rujukan di bagian akhir. Klaim teknis faktual di dalam teks diberi nomor yang menunjuk langsung ke entri rujukan tersebut. Penilaian atau opini redaksi dipisahkan dan diberi label “Interpretasi Editorial”.",
   },
   {
     code: "03",
     title: "Analogi beserta batasnya",
-    text: "Analogi dipakai untuk membangun intuisi, lalu selalu diikuti penjelasan tentang bagian mana yang tidak sama dengan kenyataan. Analogi adalah jembatan berpikir, bukan bukti.",
+    text: "Analogi adalah perbandingan sederhana untuk membangun intuisi, bukan bukti dan bukan klaim teknis. Setiap analogi diikuti penjelasan tentang bagian mana yang tidak sama dengan kenyataan.",
   },
   {
     code: "04",

@@ -12,21 +12,18 @@ export function RotaryDiagram({ id, alt }: { id: DiagramId; alt: string }) {
   return (
     <svg {...svgA11yProps(id, alt)}>
       <PlateDefs id={id} />
-      <defs>
-        <marker id="rotary-ar-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-          <path d="M0 0 L10 5 L0 10 Z" fill={PLATE.red} />
-        </marker>
-        <marker id="rotary-ar-navy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-          <path d="M0 0 L10 5 L0 10 Z" fill={PLATE.navy} />
-        </marker>
-        <marker id="rotary-ar-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-          <path d="M0 0 L10 5 L0 10 Z" fill={PLATE.ink} />
-        </marker>
-      </defs>
       <PlateSurface id={id}>
         <PlateKicker>PRINSIP WANKEL · TIGA RUANG KERJA PADA SATU ROTOR</PlateKicker>
         <text x="770" y="40" textAnchor="end" fontFamily={PLATE_FONT.mono} fontSize="9" letterSpacing="1.2" fill={PLATE.muted}>
           GEOMETRI DISEDERHANAKAN
+        </text>
+
+        {/* top labels */}
+        <text x="330" y="86" textAnchor="end" fontFamily={PLATE_FONT.mono} fontSize="8.5" letterSpacing="0.7" fill={PLATE.muted}>
+          RUMAH EPITROKOID
+        </text>
+        <text x="424" y="90" fontFamily={PLATE_FONT.mono} fontSize="8.5" letterSpacing="0.8" fill={PLATE.ink}>
+          BUSI
         </text>
 
         {/* housing outer + inner */}
@@ -64,121 +61,105 @@ export function RotaryDiagram({ id, alt }: { id: DiagramId; alt: string }) {
         {/* rotor internal rings */}
         <circle cx="400" cy="252" r="46" fill="none" stroke={PLATE.ink} strokeWidth="1.5" opacity="0.55" />
         <circle cx="400" cy="252" r="16" fill={PLATE.paper} stroke={PLATE.ink} strokeWidth="2.5" />
-        <text x="400" y="256" textAnchor="middle" fontFamily={PLATE_FONT.mono} fontSize="8" fontWeight="600" fill={PLATE.ink}>
-          EKS
-        </text>
-
         {/* eccentric shaft */}
         <circle cx="400" cy="252" r="28" fill="none" stroke={PLATE.navy} strokeWidth="2.5" strokeDasharray="5 4" />
         <circle cx="400" cy="252" r="6" fill={PLATE.navy} />
 
-        {/* rotation arrows */}
-        <path d="M286 168 A150 150 0 0 1 350 130" fill="none" stroke={PLATE.ink} strokeWidth="2.4" markerEnd="url(#rotary-ar-ink)" />
-        <text x="278" y="150" textAnchor="middle" fontFamily={PLATE_FONT.mono} fontSize="8.5" fontWeight="600" letterSpacing="0.8" fill={PLATE.ink}>
-          PUTARAN ROTOR
-        </text>
-        <path d="M446 120 A150 150 0 0 1 516 148" fill="none" stroke={PLATE.ink} strokeWidth="2.4" markerEnd="url(#rotary-ar-ink)" />
-
         {/* intake port */}
         <path d="M142 276 H214" stroke={PLATE.navy} strokeWidth="10" />
-        <path d="M122 276 H150" stroke={PLATE.navy} strokeWidth="3" markerEnd="url(#rotary-ar-navy)" />
-        <text x="128" y="258" fontFamily={PLATE_FONT.mono} fontSize="9" fontWeight="600" letterSpacing="1" fill={PLATE.navy}>
+        <path d="M122 276 H150" stroke={PLATE.navy} strokeWidth="3" markerEnd={`url(#${id}-ar-navy)`} />
+        <text x="34" y="260" fontFamily={PLATE_FONT.mono} fontSize="9" fontWeight="600" letterSpacing="1" fill={PLATE.navy}>
           PORT MASUK
         </text>
-        <text x="128" y="299" fontFamily={PLATE_FONT.sans} fontSize="8.5" fill={PLATE.ink}>
+        <text x="34" y="300" fontFamily={PLATE_FONT.sans} fontSize="8.2" fill={PLATE.ink}>
           campuran udara–bahan bakar
         </text>
+
         {/* exhaust port */}
         <path d="M586 276 H658" stroke={PLATE.red} strokeWidth="10" />
-        <path d="M650 276 H680" stroke={PLATE.red} strokeWidth="3" markerEnd="url(#rotary-ar-red)" />
-        <text x="594" y="258" fontFamily={PLATE_FONT.mono} fontSize="9" fontWeight="600" letterSpacing="1" fill={PLATE.red}>
+        <path d="M650 276 H680" stroke={PLATE.red} strokeWidth="3" markerEnd={`url(#${id}-ar-red)`} />
+        <text x="592" y="260" fontFamily={PLATE_FONT.mono} fontSize="9" fontWeight="600" letterSpacing="1" fill={PLATE.red}>
           PORT BUANG
         </text>
-        <text x="594" y="299" fontFamily={PLATE_FONT.sans} fontSize="8.5" fill={PLATE.ink}>
+        <text x="592" y="300" fontFamily={PLATE_FONT.sans} fontSize="8.2" fill={PLATE.ink}>
           gas sisa keluar
         </text>
 
         {/* spark plugs */}
         <g>
-          <rect x="382" y="78" width="36" height="22" fill={PLATE.ink} />
-          <path d="M400 100 V116" stroke={PLATE.red} strokeWidth="3" />
-          <text x="430" y="92" fontFamily={PLATE_FONT.mono} fontSize="8.5" letterSpacing="0.8" fill={PLATE.ink}>
-            BUSI
-          </text>
+          <rect x="384" y="76" width="32" height="20" fill={PLATE.ink} />
+          <path d="M400 96 V112" stroke={PLATE.red} strokeWidth="3" />
         </g>
         <g>
-          <rect x="382" y="356" width="36" height="18" fill={PLATE.ink} />
-          <path d="M400 356 V340" stroke={PLATE.red} strokeWidth="3" />
+          <rect x="384" y="358" width="32" height="16" fill={PLATE.ink} />
+          <path d="M400 358 V348" stroke={PLATE.red} strokeWidth="3" />
         </g>
 
         {/* chamber labels */}
         <g>
-          <text x="264" y="235" textAnchor="middle" fontFamily={PLATE_FONT.mono} fontSize="9" fontWeight="600" letterSpacing="1" fill={PLATE.navy}>
+          <text x="280" y="238" textAnchor="middle" fontFamily={PLATE_FONT.mono} fontSize="8.5" fontWeight="600" letterSpacing="0.8" fill={PLATE.navy}>
             HISAP
           </text>
-          <text x="264" y="248" textAnchor="middle" fontFamily={PLATE_FONT.sans} fontSize="8" fill={PLATE.ink}>
+          <text x="280" y="252" textAnchor="middle" fontFamily={PLATE_FONT.sans} fontSize="8" fill={PLATE.ink}>
             ruang membesar
           </text>
         </g>
         <g>
-          <text x="528" y="238" textAnchor="middle" fontFamily={PLATE_FONT.mono} fontSize="9" fontWeight="600" letterSpacing="1" fill={PLATE.red}>
+          <text x="522" y="238" textAnchor="middle" fontFamily={PLATE_FONT.mono} fontSize="8.5" fontWeight="600" letterSpacing="0.8" fill={PLATE.red}>
             EKSPANSI
           </text>
-          <text x="528" y="251" textAnchor="middle" fontFamily={PLATE_FONT.sans} fontSize="8" fill={PLATE.ink}>
+          <text x="522" y="252" textAnchor="middle" fontFamily={PLATE_FONT.sans} fontSize="8" fill={PLATE.ink}>
             gas terbakar mendorong
           </text>
         </g>
         <g>
-          <text x="400" y="394" textAnchor="middle" fontFamily={PLATE_FONT.mono} fontSize="9" fontWeight="600" letterSpacing="1" fill={PLATE.ink}>
+          <text x="400" y="391" textAnchor="middle" fontFamily={PLATE_FONT.mono} fontSize="8.5" fontWeight="600" letterSpacing="0.8" fill={PLATE.ink}>
             KOMPRESI → MENUJU BUANG
           </text>
-          <text x="400" y="407" textAnchor="middle" fontFamily={PLATE_FONT.sans} fontSize="8" fill={PLATE.muted}>
+          <text x="400" y="405" textAnchor="middle" fontFamily={PLATE_FONT.sans} fontSize="8.2" fill={PLATE.muted}>
             setiap ruang menjalani empat fase secara bergantian
           </text>
         </g>
-        <g>
-          <text x="400" y="124" textAnchor="middle" fontFamily={PLATE_FONT.mono} fontSize="8.5" fontWeight="600" letterSpacing="1" fill={PLATE.ink}>
-            RUMAH EPITROKOID
-          </text>
-        </g>
 
-        {/* sidebar notes */}
-        <g transform="translate(36 82)">
-          <rect x="0" y="0" width="122" height="90" fill={PLATE.navyDeep} />
-          <text x="10" y="17" fontFamily={PLATE_FONT.mono} fontSize="8" letterSpacing="1" fill={PLATE.ivory} opacity="0.65">
+        {/* left summary card */}
+        <g transform="translate(30 66)">
+          <rect x="0" y="0" width="130" height="120" fill={PLATE.navyDeep} />
+          <text x="12" y="18" fontFamily={PLATE_FONT.mono} fontSize="8" letterSpacing="1" fill={PLATE.ivory} opacity="0.7">
             POROS OUTPUT
           </text>
-          <text x="10" y="42" fontFamily={PLATE_FONT.display} fontSize="34" fontWeight="700" fill={PLATE.ivory}>
+          <text x="12" y="62" fontFamily={PLATE_FONT.display} fontSize="36" fontWeight="700" fill={PLATE.ivory}>
             3 : 1
           </text>
-          <text x="10" y="60" fontFamily={PLATE_FONT.sans} fontSize="8.2" fill={PLATE.ivory} opacity="0.85">
+          <text x="12" y="84" fontFamily={PLATE_FONT.sans} fontSize="8.2" fill={PLATE.ivory} opacity="0.85">
             poros output berputar
           </text>
-          <text x="10" y="72" fontFamily={PLATE_FONT.sans} fontSize="8.2" fill={PLATE.ivory} opacity="0.85">
+          <text x="12" y="96" fontFamily={PLATE_FONT.sans} fontSize="8.2" fill={PLATE.ivory} opacity="0.85">
             3 kali per 1 putaran
           </text>
-          <text x="10" y="84" fontFamily={PLATE_FONT.sans} fontSize="8.2" fill={PLATE.ivory} opacity="0.85">
+          <text x="12" y="108" fontFamily={PLATE_FONT.sans} fontSize="8.2" fill={PLATE.ivory} opacity="0.85">
             rotor (tiap rotor)
           </text>
         </g>
 
-        <g transform="translate(644 88)">
-          <rect x="0" y="0" width="120" height="76" fill={PLATE.ivory} stroke={PLATE.rule} />
+        {/* right summary card */}
+        <g transform="translate(640 66)">
+          <rect x="0" y="0" width="130" height="88" fill={PLATE.ivory} stroke={PLATE.rule} />
           <text x="10" y="17" fontFamily={PLATE_FONT.mono} fontSize="8" fontWeight="600" letterSpacing="0.9" fill={PLATE.red}>
             HANYA 2 BAGIAN
           </text>
-          <text x="10" y="31" fontFamily={PLATE_FONT.mono} fontSize="8" letterSpacing="0.9" fill={PLATE.ink}>
+          <text x="10" y="33" fontFamily={PLATE_FONT.mono} fontSize="7.6" letterSpacing="0.7" fill={PLATE.muted}>
             BERGERAK UTAMA:
           </text>
-          <text x="10" y="48" fontFamily={PLATE_FONT.sans} fontSize="8.5" fill={PLATE.ink}>
+          <text x="10" y="51" fontFamily={PLATE_FONT.sans} fontSize="8.4" fill={PLATE.ink}>
             1. rotor (segitiga)
           </text>
-          <text x="10" y="61" fontFamily={PLATE_FONT.sans} fontSize="8.5" fill={PLATE.ink}>
+          <text x="10" y="65" fontFamily={PLATE_FONT.sans} fontSize="8.4" fill={PLATE.ink}>
             2. poros output
           </text>
         </g>
 
-        <text x="30" y="438" fontFamily={PLATE_FONT.mono} fontSize="8.5" letterSpacing="1" fill={PLATE.muted}>
+        <line x1="30" y1="422" x2="770" y2="422" stroke={PLATE.rule} strokeWidth="1" />
+        <text x="30" y="440" fontFamily={PLATE_FONT.mono} fontSize="8.2" letterSpacing="0.7" fill={PLATE.muted}>
           TIDAK ADA BATANG PENGHUBUNG ATAU POROS KAM; CELAH APEX SEAL MENENTUKAN KOMPRESI.
         </text>
       </PlateSurface>

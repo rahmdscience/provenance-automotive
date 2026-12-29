@@ -1,12 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight, CircleAlert, Info, TriangleAlert } from "lucide-react";
+import { ArrowUpRight, CircleAlert, Info, Quote, TriangleAlert } from "lucide-react";
 import { getKnowledgeArticleBySlug, resolvePhotoRef } from "@/data/under-the-hood";
 import type { ArticleBlock, ArticlePhotoRef } from "@/data/under-the-hood/types";
 import { getVehicleBySlug } from "@/data/vehicles";
 import { DiagramPlate } from "./DiagramPlate";
 import { InlineText } from "./InlineText";
 import { PhotoCredit } from "./PhotoCredit";
+import { Tex } from "./Tex";
 
 interface BlockProps {
   block: ArticleBlock;
@@ -55,13 +56,22 @@ function ImageFigure({
 
 function NoteBlock({ block, refNumbers }: { block: Extract<ArticleBlock, { type: "note" }>; refNumbers: Record<string, number> }) {
   const variant = block.variant ?? "note";
-  const label = variant === "limitation" ? "Batasan" : variant === "important" ? "Penting" : "Catatan";
+  const label =
+    variant === "limitation"
+      ? "Batasan"
+      : variant === "important"
+        ? "Penting"
+        : variant === "interpretation"
+          ? "Interpretasi Editorial"
+          : "Catatan";
   const tone =
     variant === "note"
       ? { box: "border-ink/25 bg-ivory", accent: "text-muted", Icon: Info }
       : variant === "limitation"
         ? { box: "border-red/50 bg-ivory", accent: "text-red", Icon: TriangleAlert }
-        : { box: "border-ink/35 bg-paper", accent: "text-red", Icon: CircleAlert };
+        : variant === "interpretation"
+          ? { box: "border-navy/45 bg-[#e9e2d3]", accent: "text-navy", Icon: Quote }
+          : { box: "border-ink/35 bg-paper", accent: "text-red", Icon: CircleAlert };
   const Icon = tone.Icon;
 
   return (
@@ -171,15 +181,15 @@ export function BlockRenderer({ block, refNumbers }: BlockProps) {
             <span className="text-muted">{block.name}</span>
           </div>
           <div className="px-4 py-5 sm:px-6 sm:py-6">
-            <p className="font-mono text-[clamp(1.25rem,2.6vw,1.75rem)] font-medium leading-snug tracking-[0.02em] text-ink">
-              {block.expression}
-            </p>
+            <div className="knowledge-formula-scroll overflow-x-auto py-1" tabIndex={0} role="region" aria-label={`Rumus: ${block.name}`}>
+              <Tex tex={block.expression} display className="knowledge-formula-expression" />
+            </div>
             {block.variables.length > 0 && (
-              <dl className="mt-5 grid grid-cols-1 gap-x-6 gap-y-2.5 border-t border-ink/15 pt-4 sm:grid-cols-[110px_1fr]">
+              <dl className="mt-5 grid grid-cols-1 gap-x-6 gap-y-2.5 border-t border-ink/15 pt-4 sm:grid-cols-[130px_1fr]">
                 {block.variables.map((variable, index) => (
                   <div key={index} className="contents">
                     <dt className="font-mono text-[13px] font-semibold leading-relaxed text-red">
-                      {variable.symbol}
+                      <Tex tex={variable.symbol} className="knowledge-formula-symbol" />
                     </dt>
                     <dd className="text-[13.5px] leading-relaxed text-ink/80">
                       {variable.meaning}
@@ -195,7 +205,7 @@ export function BlockRenderer({ block, refNumbers }: BlockProps) {
             )}
             {block.note && (
               <p className="mt-4 border-t border-ink/15 pt-3 text-[12.5px] leading-relaxed text-muted">
-                {block.note}
+                <InlineText text={block.note} refNumbers={refNumbers} />
               </p>
             )}
           </div>
@@ -210,7 +220,9 @@ export function BlockRenderer({ block, refNumbers }: BlockProps) {
               <span className="font-mono text-[9.5px] uppercase tracking-[0.18em] text-red">
                 Tabel
               </span>
-              <span className="text-[13px] font-medium text-ink">{block.caption}</span>
+              <span className="text-[13px] font-medium text-ink">
+                <InlineText text={block.caption} refNumbers={refNumbers} />
+              </span>
             </figcaption>
           )}
           <div
@@ -264,7 +276,7 @@ export function BlockRenderer({ block, refNumbers }: BlockProps) {
           </div>
           {block.note && (
             <p className="mt-2.5 font-mono text-[10px] uppercase leading-relaxed tracking-[0.1em] text-muted">
-              {block.note}
+              <InlineText text={block.note} refNumbers={refNumbers} />
             </p>
           )}
         </figure>

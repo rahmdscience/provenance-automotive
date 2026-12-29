@@ -83,7 +83,9 @@ export interface KeyTakeawaysBlock {
 export interface FormulaBlock {
   type: "formula";
   name: string;
+  /** LaTeX source, rendered as a display equation by KaTeX. */
   expression: string;
+  /** Symbols are LaTeX source too, rendered inline by KaTeX. */
   variables: { symbol: string; meaning: string; unit?: string }[];
   note?: string;
 }
@@ -120,7 +122,8 @@ export interface ApplicationBlock {
 
 export interface NoteBlock {
   type: "note";
-  variant?: "note" | "limitation" | "important";
+  /** `interpretation` marks editorial judgement rather than a cited fact. */
+  variant?: "note" | "limitation" | "important" | "interpretation";
   title: string;
   text: string;
 }

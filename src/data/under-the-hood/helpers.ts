@@ -54,6 +54,9 @@ export const note = (
   text: string,
   variant: NoteBlock["variant"] = "note",
 ): NoteBlock => ({ type: "note", variant, title, text });
+/** Explicitly marks editorial judgement, distinct from cited facts. */
+export const interpretation = (title: string, text: string): NoteBlock =>
+  note(title, text, "interpretation");
 export const glossary = (...items: { term: string; definition: string }[]): GlossaryBlock => ({
   type: "glossary",
   items,

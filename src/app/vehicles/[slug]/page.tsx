@@ -18,6 +18,9 @@ interface VehiclePageProps {
   params: Promise<{ slug: string }>;
 }
 
+// Vehicle content depends on the route slug, so allow the segment to block.
+export const instant = false;
+
 export function generateStaticParams() {
   return vehicles.map((vehicle) => ({ slug: vehicle.slug }));
 }

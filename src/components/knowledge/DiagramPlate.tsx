@@ -31,9 +31,16 @@ export function DiagramPlate({ diagramId, caption, className = "" }: DiagramPlat
         </span>
       </div>
 
-      <div className="knowledge-plate-art bg-paper">
-        <DiagramArt id={diagramId} alt={meta.alt} />
+      <div className="knowledge-plate-scroll" tabIndex={0} role="region" aria-label={`Diagram ${meta.figure}: ${meta.title}. Pada layar sempit, geser horizontal untuk melihat seluruh diagram.`}>
+        <div className="knowledge-plate-canvas">
+          <div className="knowledge-plate-art bg-paper">
+            <DiagramArt id={diagramId} alt={meta.alt} />
+          </div>
+        </div>
       </div>
+      <p className="knowledge-plate-hint">
+        <span aria-hidden="true">↔</span> Geser diagram ke kiri atau kanan untuk membaca seluruh label.
+      </p>
 
       <figcaption className="flex flex-col gap-2 border-t border-ink/20 px-4 py-3.5 sm:px-5">
         <p className="text-[13.5px] leading-relaxed text-ink/80">{caption?.trim() || meta.caption}</p>

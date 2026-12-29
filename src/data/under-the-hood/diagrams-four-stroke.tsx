@@ -13,6 +13,7 @@ interface Panel {
   no: string;
   title: string;
   sub: string;
+  angle: string;
   pistonY: number;
   intakeOpen: boolean;
   exhaustOpen: boolean;
@@ -27,7 +28,8 @@ const PANELS: Panel[] = [
     no: "01",
     title: "HISAP",
     sub: "Piston turun · katup masuk buka",
-    pistonY: 258,
+    angle: "0°–180°",
+    pistonY: 228,
     intakeOpen: true,
     exhaustOpen: false,
     spark: false,
@@ -39,7 +41,8 @@ const PANELS: Panel[] = [
     no: "02",
     title: "KOMPRESI",
     sub: "Piston naik · kedua katup tutup",
-    pistonY: 142,
+    angle: "180°–360°",
+    pistonY: 184,
     intakeOpen: false,
     exhaustOpen: false,
     spark: false,
@@ -51,7 +54,8 @@ const PANELS: Panel[] = [
     no: "03",
     title: "TENAGA",
     sub: "Busi memicu api · piston turun",
-    pistonY: 258,
+    angle: "360°–540°",
+    pistonY: 208,
     intakeOpen: false,
     exhaustOpen: false,
     spark: true,
@@ -63,7 +67,8 @@ const PANELS: Panel[] = [
     no: "04",
     title: "BUANG",
     sub: "Piston naik · katup buang buka",
-    pistonY: 142,
+    angle: "540°–720°",
+    pistonY: 184,
     intakeOpen: false,
     exhaustOpen: true,
     spark: false,
@@ -72,30 +77,40 @@ const PANELS: Panel[] = [
   },
 ];
 
-function GasMarks({ x, mix }: { x: number; mix: Panel["mix"] }) {
+function GasMarks({ x, mix, pistonY }: { x: number; mix: Panel["mix"]; pistonY: number }) {
   if (mix === "burning") {
     return (
       <g stroke={PLATE.red} strokeWidth="2" fill="none" strokeLinecap="round">
-        <path d={`M${x + 46} 214 L${x + 70} 188 L${x + 58} 214 L${x + 86} 180 L${x + 84} 210 L${x + 106} 186`} />
-        <path d={`M${x + 52} 164 L${x + 74} 150 M${x + 86} 164 L${x + 104} 146`} strokeWidth="1.4" />
+        <path d={`M${x + 48} 186 L${x + 68} 162 L${x + 60} 188 L${x + 86} 158 L${x + 84} 184 L${x + 104} 164`} />
+        <path d={`M${x + 54} 150 L${x + 74} 140 M${x + 88} 152 L${x + 106} 142`} strokeWidth="1.4" />
       </g>
     );
   }
   if (mix === "exhaust") {
     return (
-      <g fill={PLATE.muted} opacity="0.7">
-        <circle cx={x + 44} cy="178" r="3.5" />
-        <circle cx={x + 64} cy="196" r="3.5" />
-        <circle cx={x + 92} cy="184" r="3.5" />
-        <circle cx={x + 110} cy="204" r="3.5" />
-        <circle cx={x + 76} cy="218" r="3.5" />
+      <g fill={PLATE.muted} opacity="0.75">
+        {[
+          [48, 154],
+          [66, 168],
+          [92, 156],
+          [108, 172],
+          [76, 178],
+        ].map(([dx, y]) => (
+          <circle key={`${dx}-${y}`} cx={x + dx} cy={Math.min(y, pistonY - 10)} r="3.2" />
+        ))}
       </g>
     );
   }
+  const compressed = mix === "compressed";
   return (
-    <g fill={mix === "compressed" ? PLATE.red : PLATE.navy} opacity={mix === "compressed" ? 0.65 : 0.55}>
-      {[44, 62, 80, 98, 116].map((dx, i) => (
-        <circle key={dx} cx={x + dx} cy={mix === "compressed" ? 172 + (i % 2) * 8 : 188 + (i % 3) * 10} r={mix === "compressed" ? 2.5 : 3} />
+    <g fill={compressed ? PLATE.red : PLATE.navy} opacity={compressed ? 0.65 : 0.55}>
+      {[46, 64, 82, 100, 114].map((dx, i) => (
+        <circle
+          key={dx}
+          cx={x + dx}
+          cy={Math.min(compressed ? 148 + (i % 2) * 12 : 158 + (i % 3) * 18, pistonY - 12)}
+          r={compressed ? 2.8 : 3.2}
+        />
       ))}
     </g>
   );
@@ -104,54 +119,45 @@ function GasMarks({ x, mix }: { x: number; mix: Panel["mix"] }) {
 function StrokePanel({ p }: { p: Panel }) {
   const x = p.x;
   const d = p.stroke === "down" ? 8 : -8;
+  const crankY = 336;
   return (
     <g>
-      <rect x={x} y="68" width="168" height="286" fill="rgba(242,235,221,0.55)" stroke={PLATE.rule} strokeWidth="1" />
-      <text x={x + 12} y="90" fontFamily={PLATE_FONT.mono} fontSize="11" fontWeight="600" letterSpacing="1.4" fill={PLATE.red}>
+      <rect x={x} y="64" width="168" height="292" fill="rgba(242,235,221,0.55)" stroke={PLATE.rule} strokeWidth="1" />
+      <text x={x + 12} y="88" fontFamily={PLATE_FONT.mono} fontSize="11" fontWeight="600" letterSpacing="1.4" fill={PLATE.red}>
         {p.no}
       </text>
-      <text x={x + 160} y="90" textAnchor="end" fontFamily={PLATE_FONT.display} fontSize="17" fontWeight="700" letterSpacing="1" fill={PLATE.ink}>
+      <text x={x + 158} y="88" textAnchor="end" fontFamily={PLATE_FONT.display} fontSize="17" fontWeight="700" letterSpacing="1" fill={PLATE.ink}>
         {p.title}
       </text>
 
       {/* head + valves */}
-      <rect x={x + 34} y="112" width="100" height="22" fill={PLATE.navy} />
+      <rect x={x + 34} y="108" width="100" height="22" fill={PLATE.navy} />
       {p.intakeOpen ? (
-        <path d={`M${x + 52} 104 L${x + 52} 140`} stroke={PLATE.red} strokeWidth="5" />
+        <path d={`M${x + 52} 100 L${x + 52} 138`} stroke={PLATE.red} strokeWidth="5" strokeLinecap="round" />
       ) : (
-        <path d={`M${x + 42} 134 L${x + 62} 134`} stroke={PLATE.ink} strokeWidth="4" />
+        <path d={`M${x + 42} 130 L${x + 62} 130`} stroke={PLATE.ink} strokeWidth="4" strokeLinecap="round" />
       )}
       {p.exhaustOpen ? (
-        <path d={`M${x + 116} 104 L${x + 116} 140`} stroke={PLATE.muted} strokeWidth="5" />
+        <path d={`M${x + 116} 100 L${x + 116} 138`} stroke={PLATE.muted} strokeWidth="5" strokeLinecap="round" />
       ) : (
-        <path d={`M${x + 106} 134 L${x + 126} 134`} stroke={PLATE.ink} strokeWidth="4" />
+        <path d={`M${x + 106} 130 L${x + 126} 130`} stroke={PLATE.ink} strokeWidth="4" strokeLinecap="round" />
       )}
-      {p.spark ? (
-        <g>
-          <path d={`M${x + 84} 104 L${x + 84} 140`} stroke={PLATE.ink} strokeWidth="4" />
-          <path d={`M${x + 76} 148 L${x + 92} 148 M${x + 84} 148 L${x + 84} 158`} stroke={PLATE.red} strokeWidth="2.5" />
-        </g>
-      ) : (
-        <path d={`M${x + 84} 102 L${x + 84} 134`} stroke={PLATE.ink} strokeWidth="3" />
+      <path d={`M${x + 84} 98 L${x + 84} 130`} stroke={PLATE.ink} strokeWidth="3" />
+      {p.spark && (
+        <path d={`M${x + 76} 140 L${x + 92} 140 M${x + 84} 140 L${x + 84} 148`} stroke={PLATE.red} strokeWidth="2.5" strokeLinecap="round" />
       )}
 
       {/* intake / exhaust runners */}
-      <path d={`M${x + 16} 112 L${x + 34} 112 L${x + 34} 122`} fill="none" stroke={PLATE.rule} strokeWidth="7" />
-      <path d={`M${x + 134} 122 L${x + 134} 112 L${x + 152} 112`} fill="none" stroke={PLATE.rule} strokeWidth="7" />
-      <text x={x + 10} y="100" fontFamily={PLATE_FONT.mono} fontSize="8.5" letterSpacing="0.8" fill={PLATE.muted}>
-        IN
-      </text>
-      <text x={x + 140} y="100" fontFamily={PLATE_FONT.mono} fontSize="8.5" letterSpacing="0.8" fill={PLATE.muted}>
-        OUT
-      </text>
+      <path d={`M${x + 16} 108 L${x + 34} 108 L${x + 34} 120`} fill="none" stroke={PLATE.rule} strokeWidth="7" strokeLinejoin="round" />
+      <path d={`M${x + 134} 120 L${x + 134} 108 L${x + 152} 108`} fill="none" stroke={PLATE.rule} strokeWidth="7" strokeLinejoin="round" />
 
       {/* cylinder walls */}
-      <path d={`M${x + 38} 134 V330 M${x + 130} 134 V330`} stroke={PLATE.ink} strokeWidth="2.5" />
-      <path d={`M${x + 32} 330 H${x + 136}`} stroke={PLATE.rule} strokeWidth="1" />
+      <path d={`M${x + 38} 130 V316 M${x + 130} 130 V316`} stroke={PLATE.ink} strokeWidth="2.5" />
+      <path d={`M${x + 32} 316 H${x + 136}`} stroke={PLATE.rule} strokeWidth="1" />
 
       {/* gas region */}
-      <rect x={x + 40} y="136" width="88" height={p.pistonY - 136} fill="rgba(36,60,74,0.06)" />
-      <GasMarks x={x} mix={p.mix} />
+      <rect x={x + 40} y="132" width="88" height={p.pistonY - 132} fill="rgba(36,60,74,0.06)" />
+      <GasMarks x={x} mix={p.mix} pistonY={p.pistonY} />
 
       {/* piston + rings */}
       <rect x={x + 40} y={p.pistonY} width="88" height="34" fill={PLATE.sand} stroke={PLATE.ink} strokeWidth="2" />
@@ -164,29 +170,27 @@ function StrokePanel({ p }: { p: Panel }) {
       <circle cx={x + 84} cy={p.pistonY + 20} r="5" fill={PLATE.paper} stroke={PLATE.ink} strokeWidth="1.5" />
 
       {/* connecting rod + crank */}
-      <path d={`M${x + 84} ${p.pistonY + 24} L${x + 84 + d * 1.6} 356`} stroke={PLATE.navy} strokeWidth="6" strokeLinecap="square" />
-      <circle cx={x + 84} cy="356" r="17" fill="none" stroke={PLATE.navy} strokeWidth="2.5" />
-      <circle cx={x + 84 + d * 1.6} cy="356" r="4.5" fill={PLATE.red} />
+      <path
+        d={`M${x + 84} ${p.pistonY + 20} L${x + 84 + d * 1.6} ${crankY}`}
+        stroke={PLATE.navy}
+        strokeWidth="6"
+        strokeLinecap="round"
+      />
+      <circle cx={x + 84} cy={crankY} r="15" fill="none" stroke={PLATE.navy} strokeWidth="2.5" />
+      <circle cx={x + 84 + d * 1.6} cy={crankY} r="4.5" fill={PLATE.red} />
 
       {/* motion arrow */}
       <path
-        d={p.stroke === "down" ? `M${x + 148} 188 V262` : `M${x + 148} 262 V188`}
+        d={p.stroke === "down" ? `M${x + 148} 190 V256` : `M${x + 148} 256 V190`}
         stroke={PLATE.red}
         strokeWidth="2.5"
         markerEnd="url(#uth-fs-arrow)"
       />
-      <text x={x + 12} y="332" fontFamily={PLATE_FONT.mono} fontSize="8" fill={PLATE.muted}>
-        0°
-      </text>
-      <text x={x + 12} y="346" fontFamily={PLATE_FONT.mono} fontSize="8" fill={PLATE.muted}>
-        BDC
-      </text>
-
-      <text x={x + 84} y="383" textAnchor="middle" fontFamily={PLATE_FONT.sans} fontSize="9.5" fill={PLATE.ink}>
+      <text x={x + 84} y="378" textAnchor="middle" fontFamily={PLATE_FONT.sans} fontSize="9.5" fill={PLATE.ink}>
         {p.sub}
       </text>
-      <text x={x + 84} y="398" textAnchor="middle" fontFamily={PLATE_FONT.mono} fontSize="8.5" letterSpacing="1" fill={PLATE.red}>
-        {p.no === "01" || p.no === "02" ? "PUTARAN 1" : "PUTARAN 2"}
+      <text x={x + 84} y="394" textAnchor="middle" fontFamily={PLATE_FONT.mono} fontSize="8.5" letterSpacing="0.8" fill={PLATE.red}>
+        {p.angle}
       </text>
     </g>
   );
@@ -209,11 +213,11 @@ export function FourStrokeDiagram({ id, alt }: { id: DiagramId; alt: string }) {
         {PANELS.map((p) => (
           <StrokePanel key={p.no} p={p} />
         ))}
-        <line x1="30" y1="417" x2="770" y2="417" stroke={PLATE.rule} strokeWidth="1" />
-        <text x="30" y="435" fontFamily={PLATE_FONT.mono} fontSize="9" letterSpacing="1.1" fill={PLATE.muted}>
+        <line x1="30" y1="412" x2="770" y2="412" stroke={PLATE.rule} strokeWidth="1" />
+        <text x="30" y="432" fontFamily={PLATE_FONT.mono} fontSize="9" letterSpacing="1" fill={PLATE.muted}>
           URUTAN: HISAP → KOMPRESI → TENAGA → BUANG
         </text>
-        <text x="770" y="435" textAnchor="end" fontFamily={PLATE_FONT.mono} fontSize="9" letterSpacing="1.1" fill={PLATE.muted}>
+        <text x="770" y="432" textAnchor="end" fontFamily={PLATE_FONT.mono} fontSize="9" letterSpacing="1" fill={PLATE.muted}>
           HANYA LANGKAH TENAGA MENGHASILKAN USAHA
         </text>
       </PlateSurface>

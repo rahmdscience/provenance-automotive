@@ -9,222 +9,200 @@ import {
   svgA11yProps,
 } from "./svg-primitives";
 
-function Compressor({ cx, cy, label = "KOMPRESOR" }: { cx: number; cy: number; label?: string }) {
+function CompressorWheel({ cx, cy }: { cx: number; cy: number }) {
   return (
     <g>
-      <circle cx={cx} cy={cy} r="36" fill={PLATE.ivory} stroke={PLATE.navy} strokeWidth="3" />
-      <circle cx={cx} cy={cy} r="25" fill="none" stroke={PLATE.navy} strokeWidth="1.5" />
+      <circle cx={cx} cy={cy} r="27" fill={PLATE.ivory} stroke={PLATE.navy} strokeWidth="3" />
+      <circle cx={cx} cy={cy} r="19" fill="none" stroke={PLATE.navy} strokeWidth="1.4" />
       {[0, 60, 120, 180, 240, 300].map((deg) => {
         const r = (deg * Math.PI) / 180;
         return (
           <path
             key={deg}
-            d={`M${cx + Math.cos(r) * 7} ${cy + Math.sin(r) * 7} Q${cx + Math.cos(r + 0.5) * 18} ${cy + Math.sin(r + 0.5) * 18} ${cx + Math.cos(r) * 24} ${cy + Math.sin(r) * 24}`}
+            d={`M${cx + Math.cos(r) * 5} ${cy + Math.sin(r) * 5} Q${cx + Math.cos(r + 0.5) * 13} ${cy + Math.sin(r + 0.5) * 13} ${cx + Math.cos(r) * 18} ${cy + Math.sin(r) * 18}`}
             fill="none"
             stroke={PLATE.navy}
-            strokeWidth="2.4"
+            strokeWidth="2.2"
             strokeLinecap="round"
           />
         );
       })}
-      {label && (
-        <text x={cx} y={cy + 52} textAnchor="middle" fontFamily={PLATE_FONT.mono} fontSize="9" fontWeight="600" letterSpacing="1.2" fill={PLATE.navy}>
-          {label}
-        </text>
-      )}
     </g>
   );
 }
 
-function Turbine({ cx, cy }: { cx: number; cy: number }) {
+function TurbineWheel({ cx, cy }: { cx: number; cy: number }) {
   return (
     <g>
-      <circle cx={cx} cy={cy} r="36" fill="rgba(166,59,50,0.12)" stroke={PLATE.red} strokeWidth="3" />
-      <circle cx={cx} cy={cy} r="25" fill="none" stroke={PLATE.red} strokeWidth="1.5" />
+      <circle cx={cx} cy={cy} r="27" fill="rgba(166,59,50,0.12)" stroke={PLATE.red} strokeWidth="3" />
+      <circle cx={cx} cy={cy} r="19" fill="none" stroke={PLATE.red} strokeWidth="1.4" />
       {[0, 72, 144, 216, 288].map((deg) => {
         const r = (deg * Math.PI) / 180;
         return (
           <path
             key={deg}
-            d={`M${cx + Math.cos(r) * 6} ${cy + Math.sin(r) * 6} Q${cx + Math.cos(r + 0.55) * 16} ${cy + Math.sin(r + 0.55) * 16} ${cx + Math.cos(r + 0.25) * 24} ${cy + Math.sin(r + 0.25) * 24}`}
+            d={`M${cx + Math.cos(r) * 5} ${cy + Math.sin(r) * 5} Q${cx + Math.cos(r + 0.55) * 12} ${cy + Math.sin(r + 0.55) * 12} ${cx + Math.cos(r + 0.25) * 18} ${cy + Math.sin(r + 0.25) * 18}`}
             fill="none"
             stroke={PLATE.red}
-            strokeWidth="2.4"
+            strokeWidth="2.2"
             strokeLinecap="round"
           />
         );
       })}
-      <text x={cx} y={cy + 52} textAnchor="middle" fontFamily={PLATE_FONT.mono} fontSize="9" fontWeight="600" letterSpacing="1.2" fill={PLATE.red}>
-        TURBIN
-      </text>
     </g>
   );
 }
 
-function EngineBlock({ x, y }: { x: number; y: number }) {
+function EngineBlock({ x, y, height = 64 }: { x: number; y: number; height?: number }) {
   return (
     <g>
-      <rect x={x} y={y} width="118" height="112" fill={PLATE.navy} stroke={PLATE.navyDeep} strokeWidth="2" />
-      <rect x={x + 12} y={y + 12} width="94" height="32" fill="none" stroke={PLATE.ivory} strokeOpacity="0.35" />
-      {[0, 1, 2, 3].map((i) => (
-        <rect key={i} x={x + 16 + i * 23} y={y + 54} width="15" height="36" fill="rgba(242,235,221,0.2)" stroke={PLATE.ivory} strokeOpacity="0.35" />
-      ))}
-      <text x={x + 59} y={y + 32} textAnchor="middle" fontFamily={PLATE_FONT.mono} fontSize="9.5" fontWeight="600" letterSpacing="1.2" fill={PLATE.ivory}>
+      <rect x={x} y={y} width="96" height={height} fill={PLATE.navy} stroke={PLATE.navyDeep} strokeWidth="2" />
+      <text x={x + 48} y={y + 20} textAnchor="middle" fontFamily={PLATE_FONT.mono} fontSize="9.5" fontWeight="600" letterSpacing="1.1" fill={PLATE.ivory}>
         MESIN
       </text>
-      <text x={x + 59} y={y + 105} textAnchor="middle" fontFamily={PLATE_FONT.mono} fontSize="8" letterSpacing="0.8" fill={PLATE.ivory} opacity="0.72">
-        RUANG BAKAR
-      </text>
+      {[0, 1, 2, 3].map((i) => (
+        <rect key={i} x={x + 12 + i * 19} y={y + 30} width="12" height={height - 40} fill="rgba(242,235,221,0.2)" stroke={PLATE.ivory} strokeOpacity="0.35" />
+      ))}
     </g>
   );
 }
 
 export function BoostDiagram({ id, alt }: { id: DiagramId; alt: string }) {
-  const suffix = "boost";
   return (
     <svg {...svgA11yProps(id, alt)}>
       <PlateDefs id={id} />
-      <defs>
-        <marker id={`${suffix}-ar-navy`} viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-          <path d="M0 0 L10 5 L0 10 Z" fill={PLATE.navy} />
-        </marker>
-        <marker id={`${suffix}-ar-red`} viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-          <path d="M0 0 L10 5 L0 10 Z" fill={PLATE.red} />
-        </marker>
-        <marker id={`${suffix}-ar-ink`} viewBox="0 0 10 10" refX="8.4" refY="5" markerWidth="7" markerHeight="7" orient="auto">
-          <path d="M0 0 L10 5 L0 10 Z" fill={PLATE.ink} />
-        </marker>
-      </defs>
       <PlateSurface id={id}>
         <PlateKicker>DUA CARA MEMAMPATKAN UDARA MASUK</PlateKicker>
         <text x="770" y="40" textAnchor="end" fontFamily={PLATE_FONT.mono} fontSize="9" letterSpacing="1.2" fill={PLATE.muted}>
           TIDAK BERSKALA
         </text>
 
-        {/* divider */}
-        <line x1="400" y1="62" x2="400" y2="422" stroke={PLATE.rule} strokeWidth="1.2" strokeDasharray="3 4" />
-
-        {/* ---------------- TURBOCHARGER ---------------- */}
-        <text x="30" y="76" fontFamily={PLATE_FONT.display} fontSize="22" fontWeight="700" letterSpacing="0.8" fill={PLATE.ink}>
+        {/* ================= TURBOCHARGER ================= */}
+        <text x="30" y="82" fontFamily={PLATE_FONT.display} fontSize="22" fontWeight="700" letterSpacing="0.8" fill={PLATE.ink}>
           TURBOCHARGER
         </text>
-        <text x="30" y="93" fontFamily={PLATE_FONT.mono} fontSize="8.5" letterSpacing="1" fill={PLATE.muted}>
+        <text x="30" y="98" fontFamily={PLATE_FONT.mono} fontSize="8.5" letterSpacing="0.9" fill={PLATE.muted}>
           ENERGI GAS BUANG MENGGERAKKAN TURBIN
         </text>
 
-        <EngineBlock x={172} y={266} />
+        <PlateTag x={612} y={64} dark width={156}>
+          RESPONS: TURBO LAG
+        </PlateTag>
 
-        {/* exhaust manifold: engine -> turbine */}
-        <path d="M290 318 H330 Q352 318 352 296 V250" fill="none" stroke={PLATE.red} strokeWidth="5" />
-        <Turbine cx={352} cy={212} />
-        {/* shaft */}
-        <line x1="318" y1="212" x2="222" y2="212" stroke={PLATE.ink} strokeWidth="6" />
-        <text x="270" y="202" textAnchor="middle" fontFamily={PLATE_FONT.mono} fontSize="8" letterSpacing="0.8" fill={PLATE.muted}>
-          POROS BERSAMA
-        </text>
-        <Compressor cx={186} cy={212} />
-
-        {/* exhaust out */}
-        <path d="M388 212 H462" fill="none" stroke={PLATE.red} strokeWidth="3" markerEnd={`url(#${suffix}-ar-red)`} />
-        <text x="430" y="202" textAnchor="middle" fontFamily={PLATE_FONT.mono} fontSize="8.5" letterSpacing="0.8" fill={PLATE.red}>
-          GAS BUANG
-        </text>
-        <text x="430" y="231" textAnchor="middle" fontFamily={PLATE_FONT.mono} fontSize="8.5" letterSpacing="0.8" fill={PLATE.red}>
-          KELUAR
-        </text>
+        <EngineBlock x={500} y={118} />
 
         {/* outside air -> compressor */}
-        <path d="M38 180 H124 Q140 180 148 196" fill="none" stroke={PLATE.navy} strokeWidth="3" markerEnd={`url(#${suffix}-ar-navy)`} />
-        <text x="36" y="170" fontFamily={PLATE_FONT.mono} fontSize="8.5" letterSpacing="0.8" fill={PLATE.ink}>
+        <path d="M34 154 H134" fill="none" stroke={PLATE.navy} strokeWidth="3" markerEnd={`url(#${id}-ar-navy)`} />
+        <text x="34" y="138" fontFamily={PLATE_FONT.mono} fontSize="8.5" letterSpacing="0.8" fill={PLATE.ink}>
           UDARA LUAR
         </text>
 
-        {/* compressor -> engine intake */}
-        <path d="M186 176 V132 H338 V262" fill="none" stroke={PLATE.navy} strokeWidth="3" markerEnd={`url(#${suffix}-ar-navy)`} />
-        <text x="260" y="124" textAnchor="middle" fontFamily={PLATE_FONT.mono} fontSize="8.5" letterSpacing="0.8" fill={PLATE.navy}>
-          UDARA TERKOMPRESI → INTERCOOLER → INTAKE
-        </text>
-        <path d="M214 248 Q222 288 248 300" fill="none" stroke={PLATE.muted} strokeWidth="1.2" strokeDasharray="3 3" />
-        <text x="224" y="290" fontFamily={PLATE_FONT.mono} fontSize="8" fill={PLATE.muted}>
-          panas
+        <CompressorWheel cx={166} cy={154} />
+        <TurbineWheel cx={286} cy={154} />
+
+        {/* shared shaft */}
+        <line x1="193" y1="154" x2="259" y2="154" stroke={PLATE.ink} strokeWidth="6" />
+        <text x="226" y="133" textAnchor="middle" fontFamily={PLATE_FONT.mono} fontSize="8" letterSpacing="0.6" fill={PLATE.muted}>
+          POROS BERSAMA
         </text>
 
-        <PlateTag x={30} y={392} dark width={166}>
-          RESPONS: ADA TURBO LAG
-        </PlateTag>
-        <text x="206" y="402" fontFamily={PLATE_FONT.sans} fontSize="9" fill={PLATE.ink}>
-          Turbin butuh aliran gas buang yang cukup untuk berputar.
-        </text>
-        <text x="206" y="416" fontFamily={PLATE_FONT.sans} fontSize="9" fill={PLATE.ink}>
-          Turbin juga menambah hambatan di sisi buang (backpressure).
+        {/* exhaust gas -> turbine */}
+        <path d="M500 166 H316" fill="none" stroke={PLATE.red} strokeWidth="4" markerEnd={`url(#${id}-ar-red)`} />
+        <text x="408" y="155" textAnchor="middle" fontFamily={PLATE_FONT.mono} fontSize="8.5" letterSpacing="0.7" fill={PLATE.red}>
+          GAS BUANG → TURBIN
         </text>
 
-        {/* ---------------- SUPERCHARGER ---------------- */}
-        <text x="424" y="76" fontFamily={PLATE_FONT.display} fontSize="22" fontWeight="700" letterSpacing="0.8" fill={PLATE.ink}>
+        {/* compressed air -> engine */}
+        <path d="M166 127 V104 H548 V114" fill="none" stroke={PLATE.navy} strokeWidth="3" markerEnd={`url(#${id}-ar-navy)`} />
+        <text x="360" y="95" textAnchor="middle" fontFamily={PLATE_FONT.mono} fontSize="8.5" letterSpacing="0.7" fill={PLATE.navy}>
+          UDARA TERKOMPRESI → INTAKE
+        </text>
+
+        <text x="166" y="198" textAnchor="middle" fontFamily={PLATE_FONT.mono} fontSize="9" fontWeight="600" letterSpacing="1" fill={PLATE.navy}>
+          KOMPRESOR
+        </text>
+        <text x="286" y="198" textAnchor="middle" fontFamily={PLATE_FONT.mono} fontSize="9" fontWeight="600" letterSpacing="1" fill={PLATE.red}>
+          TURBIN
+        </text>
+
+        <text x="614" y="116" fontFamily={PLATE_FONT.sans} fontSize="8.4" fill={PLATE.ink}>
+          Butuh aliran gas buang
+        </text>
+        <text x="614" y="129" fontFamily={PLATE_FONT.sans} fontSize="8.4" fill={PLATE.ink}>
+          yang cukup untuk memutar
+        </text>
+        <text x="614" y="142" fontFamily={PLATE_FONT.sans} fontSize="8.4" fill={PLATE.ink}>
+          turbin (turbo lag).
+        </text>
+        <text x="614" y="161" fontFamily={PLATE_FONT.sans} fontSize="8.4" fill={PLATE.muted}>
+          Turbin juga menambah
+        </text>
+        <text x="614" y="174" fontFamily={PLATE_FONT.sans} fontSize="8.4" fill={PLATE.muted}>
+          hambatan sisi buang.
+        </text>
+
+        <line x1="30" y1="218" x2="770" y2="218" stroke={PLATE.rule} strokeWidth="1" strokeDasharray="3 4" />
+
+        {/* ================= SUPERCHARGER ================= */}
+        <text x="30" y="252" fontFamily={PLATE_FONT.display} fontSize="22" fontWeight="700" letterSpacing="0.8" fill={PLATE.ink}>
           SUPERCHARGER
         </text>
-        <text x="424" y="93" fontFamily={PLATE_FONT.mono} fontSize="8.5" letterSpacing="1" fill={PLATE.muted}>
+        <text x="30" y="268" fontFamily={PLATE_FONT.mono} fontSize="8.5" letterSpacing="0.9" fill={PLATE.muted}>
           SABUK DARI POROS ENGKOL MEMUTAR KOMPRESOR
         </text>
 
-        <EngineBlock x={636} y={266} />
+        <PlateTag x={592} y={238} dark width={176}>
+          RESPONS: LEBIH SEGERA
+        </PlateTag>
 
-        {/* supercharger unit */}
-        <rect x="470" y="176" width="92" height="72" fill={PLATE.ivory} stroke={PLATE.navy} strokeWidth="3" />
-        <circle cx="516" cy="212" r="24" fill="none" stroke={PLATE.navy} strokeWidth="2" />
-        {[0, 60, 120, 180, 240, 300].map((deg) => {
-          const r = (deg * Math.PI) / 180;
-          return (
-            <path
-              key={deg}
-              d={`M${516 + Math.cos(r) * 6} ${212 + Math.sin(r) * 6} L${516 + Math.cos(r) * 22} ${212 + Math.sin(r) * 22}`}
-              stroke={PLATE.navy}
-              strokeWidth="2"
-            />
-          );
-        })}
-        <text x="516" y="166" textAnchor="middle" fontFamily={PLATE_FONT.mono} fontSize="9" fontWeight="600" letterSpacing="1.2" fill={PLATE.navy}>
-          KOMPRESOR
+        <EngineBlock x={500} y={298} height={58} />
+
+        {/* outside air -> compressor */}
+        <path d="M34 326 H154" fill="none" stroke={PLATE.navy} strokeWidth="3" markerEnd={`url(#${id}-ar-navy)`} />
+        <text x="34" y="310" fontFamily={PLATE_FONT.mono} fontSize="8.5" letterSpacing="0.8" fill={PLATE.ink}>
+          UDARA LUAR
         </text>
 
-        {/* outside air */}
-        <path d="M418 212 H464" fill="none" stroke={PLATE.navy} strokeWidth="3" markerEnd={`url(#${suffix}-ar-navy)`} />
-        <text x="420" y="202" fontFamily={PLATE_FONT.mono} fontSize="8" letterSpacing="0.7" fill={PLATE.ink}>
-          UDARA
-        </text>
-        <text x="420" y="231" fontFamily={PLATE_FONT.mono} fontSize="8" letterSpacing="0.7" fill={PLATE.ink}>
-          LUAR
-        </text>
+        <CompressorWheel cx={186} cy={326} />
 
-        {/* compressor -> engine */}
-        <path d="M562 200 H604 Q620 200 624 222 V266" fill="none" stroke={PLATE.navy} strokeWidth="3" markerEnd={`url(#${suffix}-ar-navy)`} />
-        <path d="M562 226 H610 Q636 226 644 252 V266" fill="none" stroke={PLATE.navy} strokeWidth="3" markerEnd={`url(#${suffix}-ar-navy)`} />
-        <text x="606" y="148" textAnchor="middle" fontFamily={PLATE_FONT.mono} fontSize="8.5" letterSpacing="0.8" fill={PLATE.navy}>
-          UDARA TERKOMPRESI → INTAKE
-        </text>
-        <path d="M608 156 V186" fill="none" stroke={PLATE.navy} strokeWidth="1" strokeDasharray="2 3" />
-
-        {/* crankshaft pulley + belt */}
-        <circle cx="724" cy="392" r="24" fill={PLATE.sand} stroke={PLATE.ink} strokeWidth="2.5" />
-        <circle cx="724" cy="392" r="7" fill={PLATE.ink} />
-        <text x="724" y="430" textAnchor="middle" fontFamily={PLATE_FONT.mono} fontSize="8" letterSpacing="0.8" fill={PLATE.muted}>
-          POROS ENGKOL
-        </text>
-        <path d="M496 248 V366 Q496 392 522 396 L700 406" fill="none" stroke={PLATE.ink} strokeWidth="4" strokeDasharray="2 3" />
-        <path d="M542 248 V360 Q542 370 556 372 L700 380" fill="none" stroke={PLATE.ink} strokeWidth="4" strokeDasharray="2 3" />
-        <path d="M700 380 L700 368" fill="none" stroke={PLATE.ink} strokeWidth="2" markerEnd={`url(#${suffix}-ar-ink)`} />
-        <text x="612" y="352" fontFamily={PLATE_FONT.mono} fontSize="8" letterSpacing="0.8" fill={PLATE.ink}>
+        {/* pulley + belt */}
+        <circle cx="366" cy="326" r="16" fill={PLATE.sand} stroke={PLATE.ink} strokeWidth="2.5" />
+        <circle cx="366" cy="326" r="5" fill={PLATE.ink} />
+        <path d="M207 303 L380 314" fill="none" stroke={PLATE.ink} strokeWidth="3" strokeDasharray="3 3" />
+        <path d="M207 349 L380 338" fill="none" stroke={PLATE.ink} strokeWidth="3" strokeDasharray="3 3" />
+        <text x="288" y="330" textAnchor="middle" fontFamily={PLATE_FONT.mono} fontSize="8" letterSpacing="0.7" fill={PLATE.ink}>
           SABUK / BELT
         </text>
 
-        <PlateTag x={424} y={392} dark width={184}>
-          RESPONS: LEBIH SEGERA
-        </PlateTag>
-        <text x="618" y="402" fontFamily={PLATE_FONT.sans} fontSize="9" fill={PLATE.ink}>
-          Kompresor berputar bersama mesin.
+        {/* compressed air -> engine */}
+        <path d="M186 298 V288 H548 V296" fill="none" stroke={PLATE.navy} strokeWidth="3" markerEnd={`url(#${id}-ar-navy)`} />
+        <text x="380" y="279" textAnchor="middle" fontFamily={PLATE_FONT.mono} fontSize="8.5" letterSpacing="0.7" fill={PLATE.navy}>
+          UDARA TERKOMPRESI → INTAKE
         </text>
-        <text x="618" y="416" fontFamily={PLATE_FONT.sans} fontSize="9" fill={PLATE.ink}>
-          Namun tetap menyerap tenaga dari poros engkol.
+
+        <text x="186" y="380" textAnchor="middle" fontFamily={PLATE_FONT.mono} fontSize="9" fontWeight="600" letterSpacing="1" fill={PLATE.navy}>
+          KOMPRESOR
+        </text>
+        <text x="366" y="362" textAnchor="middle" fontFamily={PLATE_FONT.mono} fontSize="8" letterSpacing="0.8" fill={PLATE.muted}>
+          POROS ENGKOL
+        </text>
+
+        <text x="614" y="306" fontFamily={PLATE_FONT.sans} fontSize="8.4" fill={PLATE.ink}>
+          Kompresor berputar
+        </text>
+        <text x="614" y="319" fontFamily={PLATE_FONT.sans} fontSize="8.4" fill={PLATE.ink}>
+          bersama mesin, tetapi
+        </text>
+        <text x="614" y="332" fontFamily={PLATE_FONT.sans} fontSize="8.4" fill={PLATE.ink}>
+          tetap menyerap tenaga
+        </text>
+        <text x="614" y="345" fontFamily={PLATE_FONT.sans} fontSize="8.4" fill={PLATE.muted}>
+          dari poros engkol.
+        </text>
+
+        <line x1="30" y1="418" x2="770" y2="418" stroke={PLATE.rule} strokeWidth="1" />
+        <text x="30" y="439" fontFamily={PLATE_FONT.sans} fontSize="9" fill={PLATE.muted}>
+          Turbo: gas buang memutar turbin → poros bersama → kompresor. Supercharger: sabuk dari poros engkol memutar kompresor.
         </text>
       </PlateSurface>
     </svg>

@@ -7,6 +7,7 @@ import {
   glossary,
   h,
   heroPhoto,
+  interpretation,
   keyTakeaways,
   note,
   p,
@@ -54,7 +55,7 @@ export const torqueVsPower: KnowledgeArticle = {
     "Mesin 2JZ-GTE twin-turbo pada Supra MK4 (arsip PRV-011): torsi 431 Nm @ 3.600 rpm dan tenaga 280 PS @ 5.600 rpm pada spesifikasi JDM arsip.",
   ),
   intro: [
-    "Di brosur mobil, **torsi** dan **tenaga** sering ditulis berdampingan seolah dua bakat yang berdiri sendiri. Padahal keduanya terhubung oleh satu persamaan: tenaga adalah torsi dikalikan kecepatan sudut. Pada putaran tertentu, sebuah mesin dengan torsi 300 Nm pasti menghasilkan tenaga yang bisa dihitung dari 300 Nm itu.",
+    "Di brosur mobil, **torsi** dan **tenaga** sering ditulis berdampingan seolah dua bakat yang berdiri sendiri. Padahal keduanya terhubung oleh satu persamaan: tenaga adalah torsi dikalikan kecepatan sudut, [[tex:P = \\tau\\omega]]. [[ref:ost-rotpower]] Pada putaran tertentu, sebuah mesin dengan torsi 300 N·m pasti menghasilkan tenaga yang bisa dihitung dari 300 N·m itu.",
     "Memahami hubungan ini mengubah cara membaca lembar spesifikasi. Anda tidak lagi hanya melihat angka puncak, tetapi bertanya: pada putaran berapa torsi tersedia, berapa lama tenaga bertahan, dan bagaimana girboks mengubah keduanya sebelum sampai ke roda.",
   ],
   sections: [
@@ -69,8 +70,9 @@ export const torqueVsPower: KnowledgeArticle = {
         p(
           "**Tenaga** mengukur seberapa cepat kerja dilakukan. Dalam gerak putar, tenaga adalah hasil kali torsi dan kecepatan sudut. Karena itu mesin yang menghasilkan torsi sama pada putaran lebih tinggi menghasilkan tenaga lebih besar. [[ref:ost-rotpower]]",
         ),
-        p(
-          "Perbedaan ini penting saat membandingkan kendaraan. Torsi besar pada putaran rendah membuat mesin terasa kuat menarik dari kecepatan rendah. Tenaga besar pada putaran tinggi memungkinkan mesin terus mendorong setelah putaran naik. Keduanya berasal dari mesin yang sama; yang berubah adalah pada putaran berapa keunggulan itu muncul.",
+        interpretation(
+          "Penilaian editorial: mengapa keduanya perlu dibaca bersama",
+          "Menurut pembacaan redaksi, torsi besar pada putaran rendah cenderung membuat mesin terasa kuat menarik dari kecepatan rendah, sedangkan tenaga besar pada putaran tinggi memungkinkan mesin terus mendorong setelah putaran naik. Keduanya berasal dari mesin yang sama; yang berubah adalah pada putaran berapa keunggulan itu muncul. Penilaian ini adalah interpretasi editorial tentang karakter berkendara, bukan besaran fisika tambahan.",
         ),
       ],
     },
@@ -85,13 +87,13 @@ export const torqueVsPower: KnowledgeArticle = {
         diagram("torque-power-curve"),
         ul(
           "Sumbu horizontal adalah putaran mesin dalam rpm. Torsi dan tenaga harus dibaca pada rpm yang sama.",
-          "Saat torsi mendatar pada rentang putaran lebar, tenaga naik hampir linear terhadap rpm.",
-          "Setelah torsi menurun cukup cepat, kenaikan rpm tidak lagi mampu menutupi penurunan torsi, sehingga tenaga memuncak lalu turun.",
+          "Saat torsi mendatar pada rentang putaran lebar, tenaga naik hampir linear terhadap rpm. [[ref:ost-rotpower]]",
+          "Setelah torsi menurun cukup cepat, kenaikan rpm tidak lagi mampu menutupi penurunan torsi, sehingga tenaga memuncak lalu turun. [[ref:ost-rotpower]]",
           "Angka “tenaga maksimum” adalah satu titik pada kurva. Ia tidak memberi tahu berapa tenaga tersedia pada 2.500 rpm atau 5.000 rpm.",
         ),
         h("Dynamometer mengukur apa?"),
         p(
-          "Dynamometer mengukur torsi pada poros output mesin atau torsi pada roda, lalu menghitung tenaga dari torsi dan putaran. Karena itu hasil dyno sangat bergantung pada kondisi pengujian, koreksi atmosfer, dan apakah pengukuran dilakukan di mesin atau di roda. Dua angka dari dua dyno berbeda tidak selalu dapat dibandingkan langsung tanpa mengetahui metodenya.",
+          "Dynamometer mengukur torsi pada poros output mesin atau torsi pada roda, lalu menghitung tenaga dari torsi dan putaran. HORIBA menjelaskan bahwa tenaga mesin dihitung dari hasil kali kecepatan putar dan torsi yang dibaca oleh dynamometer. [[ref:horiba]] Karena itu hasil dyno sangat bergantung pada kondisi pengujian, koreksi atmosfer, dan apakah pengukuran dilakukan di mesin atau di roda. SAE J1349, misalnya, mengatur koreksi tenaga dan torsi terhadap kondisi atmosfer referensi agar hasil pengujian dapat diulang dan dibandingkan. [[ref:sae-j1349]] Dua angka dari dua dyno berbeda tidak selalu dapat dibandingkan langsung tanpa mengetahui metodenya.",
         ),
       ],
     },
@@ -102,24 +104,33 @@ export const torqueVsPower: KnowledgeArticle = {
       content: [
         formula({
           name: "Besaran torsi",
-          expression: "τ = r · F · sin θ",
+          expression: "\\tau = r F \\sin\\theta",
           variables: [
-            { symbol: "τ", meaning: "torsi", unit: "N·m" },
+            { symbol: "\\tau", meaning: "torsi", unit: "N·m" },
             { symbol: "r", meaning: "jarak dari titik poros ke titik kerja gaya", unit: "m" },
             { symbol: "F", meaning: "besar gaya", unit: "N" },
-            { symbol: "θ", meaning: "sudut antara arah lengan dan arah gaya", unit: "rad" },
+            { symbol: "\\theta", meaning: "sudut antara arah lengan dan arah gaya", unit: "rad" },
           ],
-          note: "Torsi bernilai nol bila gaya bekerja searah lengan (θ = 0° atau 180°) dan maksimum bila gaya tegak lurus lengan (θ = 90°).",
+          note: "Torsi bernilai nol bila gaya bekerja searah lengan ([[tex:\\theta = 0^\\circ]] atau [[tex:180^\\circ]]) dan maksimum bila gaya tegak lurus lengan ([[tex:\\theta = 90^\\circ]]). [[ref:ost-torque]]",
+        }),
+        formula({
+          name: "Kecepatan sudut dari putaran per menit",
+          expression: "\\omega = \\dfrac{2\\pi n}{60}",
+          variables: [
+            { symbol: "\\omega", meaning: "kecepatan sudut", unit: "rad/s" },
+            { symbol: "n", meaning: "putaran poros", unit: "rpm" },
+          ],
+          note: "Satu putaran sama dengan [[tex:2\\pi]] radian; satu menit sama dengan 60 detik. [[ref:ost-rotpower]]",
         }),
         formula({
           name: "Tenaga putar",
-          expression: "P = τ · ω",
+          expression: "P = \\tau \\omega",
           variables: [
             { symbol: "P", meaning: "tenaga mekanik", unit: "W" },
-            { symbol: "τ", meaning: "torsi pada poros yang sama", unit: "N·m" },
-            { symbol: "ω", meaning: "kecepatan sudut, ω = 2π × rpm / 60", unit: "rad/s" },
+            { symbol: "\\tau", meaning: "torsi pada poros yang sama", unit: "N·m" },
+            { symbol: "\\omega", meaning: "kecepatan sudut pada poros yang sama", unit: "rad/s" },
           ],
-          note: "Bila torsi dalam N·m dan putaran dalam rpm, P (kW) = τ × rpm × 2π / 60.000.",
+          note: "Bila torsi dalam N·m dan putaran dalam rpm, tenaga dalam kW adalah [[tex:P_{\\text{kW}} = \\tau \\times n \\times 2\\pi / 60\\,000]]. Dynamometer menghitung tenaga dengan cara ini dari torsi dan kecepatan putar yang diukur. [[ref:ost-rotpower]] [[ref:horiba]]",
         }),
         p(
           "Sebagai contoh aritmetika: mesin yang menghasilkan torsi 200 N·m pada 4.000 rpm memiliki kecepatan sudut sekitar 418,9 rad/s, sehingga tenaganya sekitar 83,8 kW atau sekitar 114 PS. Pada 6.000 rpm dengan torsi yang sama, tenaganya naik menjadi sekitar 125,7 kW atau sekitar 171 PS. Torsi tidak berubah; tenaga naik karena putaran naik.",
@@ -132,11 +143,11 @@ export const torqueVsPower: KnowledgeArticle = {
             ["PS (Pferdestärke, metric horsepower)", "1 PS = 735,4988 W", "Dipakai di banyak spesifikasi Eropa dan Jepang, termasuk arsip ini"],
             ["hp (mechanical horsepower)", "1 hp = 745,6999 W", "Sekitar 1,4% lebih besar dari 1 PS"],
           ],
-          note: "Nilai konversi mengikuti NIST SP 811 Appendix B.8. Jangan menukar PS dan hp tanpa konversi.",
+          note: "Nilai konversi mengikuti NIST SP 811 Appendix B.8 [[ref:nist-hp]]. Jangan menukar PS dan hp tanpa konversi.",
         }),
         note(
           "Bukan tenaga mesin yang langsung sampai ke ban",
-          "Tenaga dan torsi di brosur diukur pada poros mesin. Girboks, gardan, dan ban mengubah torsi serta putaran sebelum sampai ke roda. Torsi roda dapat jauh lebih besar daripada torsi mesin pada gigi rendah, tetapi kecepatan putaran roda menjadi lebih rendah.",
+          "Tenaga dan torsi di brosur diukur pada poros mesin. Girboks, gardan, dan ban mengubah torsi serta putaran sebelum sampai ke roda. Pada gigi rendah, torsi roda dapat jauh lebih besar daripada torsi mesin, tetapi kecepatan putaran roda menjadi lebih rendah. [[ref:ost-rotpower]]",
           "important",
         ),
       ],
@@ -147,7 +158,7 @@ export const torqueVsPower: KnowledgeArticle = {
       heading: "Tiga karakter di arsip PROVENANCE",
       content: [
         p(
-          "Lembar arsip PROVENANCE mencatat tenaga dan torsi beserta putarannya. Dengan rumus di atas, kita dapat memeriksa apakah angka-angka itu konsisten dan membayangkan karakter mesinnya.",
+          "Lembar arsip PROVENANCE mencatat tenaga dan torsi beserta putarannya. Dengan rumus di atas, kita dapat memeriksa apakah angka-angka itu konsisten secara aritmetika dan membayangkan karakter mesinnya. [[ref:ost-rotpower]]",
         ),
         application({
           title: "Toyota Supra MK4 (PRV-011) — torsi besar di putaran menengah",
@@ -155,13 +166,13 @@ export const torqueVsPower: KnowledgeArticle = {
           text: "Spesifikasi JDM di arsip mencatat 280 PS @ 5.600 rpm dan 431 Nm @ 3.600 rpm dari mesin 2JZ-GTE twin-turbo. Torsi puncaknya datang 2.000 rpm lebih awal daripada tenaga puncaknya, ciri mesin dengan pengisian paksa yang menarik dari putaran rendah.",
           points: [
             "Torsi 431 Nm pada 3.600 rpm setara sekitar 162,5 kW atau sekitar 221 PS pada titik itu.",
-            "Tenaga puncak 280 PS @ 5.600 rpm setara torsi sekitar 359 Nm pada 5.600 rpm — lebih rendah daripada puncak torsinya.",
+            "Tenaga puncak 280 PS @ 5.600 rpm setara torsi sekitar 351 Nm pada 5.600 rpm — lebih rendah daripada puncak torsinya.",
           ],
         }),
         application({
           title: "Ferrari F40 (PRV-008) — tenaga tinggi di putaran atas",
           vehicleSlug: "ferrari-f40",
-          text: "Mesin 2.936 cc twin-turbo V8 di arsip menghasilkan 478 PS @ 7.000 rpm dan 577 Nm @ 4.000 rpm. Perhatikan rentangnya: torsi puncak di 4.000 rpm, tenaga puncak di 7.000 rpm. Mesin tetap menghasilkan tenaga besar di putaran tinggi karena torsi tidak runtuh terlalu cepat.",
+          text: "Mesin 2.936 cc twin-turbo V8 di arsip menghasilkan 478 PS @ 7.000 rpm dan 577 Nm @ 4.000 rpm. Perhatikan rentangnya: torsi puncak di 4.000 rpm, tenaga puncak di 7.000 rpm. Tenaga puncak 478 PS pada 7.000 rpm setara torsi sekitar 480 Nm pada titik itu, sehingga mesin tetap menghasilkan tenaga besar di putaran tinggi meskipun torsinya sudah turun dari puncak.",
         }),
         application({
           title: "Toyota Starlet GT Turbo (PRV-002) — ringan mengubah rasio tenaga terhadap bobot",
@@ -172,6 +183,10 @@ export const torqueVsPower: KnowledgeArticle = {
             "Rasio tenaga terhadap bobot hanya indikator kasar; aerodinamika, gigi, traksi, dan kurva tenaga tetap berperan.",
           ],
         }),
+        interpretation(
+          "Penilaian editorial: konsisten secara aritmetika, belum tentu terverifikasi sebagai dyno",
+          "Angka-angka turunan di atas dihitung dari angka arsip memakai [[tex:P = \\tau\\omega]] dan faktor konversi NIST. Konsistensi ini menunjukkan lembar arsip tidak bertentangan dengan dirinya sendiri, tetapi bukan bukti bahwa angka tersebut berasal dari pengujian dynamometer independen. Menurut redaksi, pembaca sebaiknya memperlakukan angka turunan sebagai pemeriksaan kewajaran, bukan sebagai hasil pengukuran baru.",
+        ),
       ],
     },
     {
@@ -190,7 +205,7 @@ export const torqueVsPower: KnowledgeArticle = {
         }),
         note(
           "Kesalahan umum",
-          "Mengatakan “torsi adalah tenaga yang diputar” tidak tepat. Torsi adalah besaran tersendiri (gaya × jarak), sedangkan tenaga adalah laju kerja (torsi × kecepatan sudut). Keduanya bukan nama lain untuk hal yang sama.",
+          "Mengatakan “torsi adalah tenaga yang diputar” tidak tepat. Torsi adalah besaran tersendiri (gaya × jarak), sedangkan tenaga adalah laju kerja (torsi × kecepatan sudut). Keduanya bukan nama lain untuk hal yang sama. [[ref:ost-torque]] [[ref:ost-rotpower]]",
           "limitation",
         ),
       ],
@@ -201,23 +216,27 @@ export const torqueVsPower: KnowledgeArticle = {
       heading: "Mengapa girboks membuat mobil terasa lebih kuat",
       content: [
         p(
-          "Girboks adalah pengubah torsi. Pada gigi rendah, rasio reduksi yang besar mengalikan torsi mesin sebelum mencapai roda, dengan konsekuensi putaran roda turun. Itulah sebabnya mobil bisa menanjak pelan di gigi satu meskipun tenaga mesinnya sederhana.",
+          "Girboks adalah pengubah torsi. Pada gigi rendah, rasio reduksi yang besar mengalikan torsi mesin sebelum mencapai roda, dengan konsekuensi putaran roda turun. Itulah sebabnya mobil bisa menanjak pelan di gigi satu meskipun tenaga mesinnya sederhana. [[ref:ost-rotpower]]",
         ),
         p(
-          "Karena tenaga (dengan asumsi efisiensi 100%) tetap di kedua sisi girboks, menurunkan putaran berarti menaikkan torsi. Di dunia nyata ada kehilangan akibat gesekan dan panas, tetapi prinsip kekekalan energi menjelaskan arah hubungannya. Inilah alasan dua mobil dengan tenaga mesin sama dapat terasa berbeda: rasio gir, bobot, dan lebar rentang putaran di mana torsi tersedia.",
+          "Karena tenaga (dengan asumsi efisiensi 100%) tetap di kedua sisi girboks, menurunkan putaran berarti menaikkan torsi: [[tex:P_{\\text{in}} = P_{\\text{out}}]] sehingga [[tex:\\tau_{\\text{out}} = \\tau_{\\text{in}}\\,\\omega_{\\text{in}}/\\omega_{\\text{out}}]]. Prinsip ini bertumpu pada kekekalan energi. [[ref:ost-work-energy]] Di dunia nyata ada kehilangan akibat gesekan dan panas, tetapi prinsip kekekalan energi menjelaskan arah hubungannya.",
+        ),
+        interpretation(
+          "Penilaian editorial: mengapa dua mobil dengan tenaga sama bisa terasa berbeda",
+          "Menurut penilaian redaksi, rasio gir, bobot, dan lebar rentang putaran di mana torsi tersedia menjelaskan mengapa dua mobil dengan tenaga mesin sama dapat terasa berbeda. Pernyataan ini adalah interpretasi atas prinsip fisika di atas, bukan klaim bahwa salah satu kombinasi gir selalu lebih unggul; hasil di jalan juga dipengaruhi traksi, aerodinamika, dan cara pengemudi memilih gigi.",
         ),
         glossary(
           {
             term: "Torsi (torque)",
-            definition: "Kecenderungan gaya untuk memutar suatu benda terhadap porosnya; satuan SI N·m.",
+            definition: "Kecenderungan gaya untuk memutar suatu benda terhadap porosnya; satuan SI N·m. [[ref:ost-torque]]",
           },
           {
             term: "Tenaga (power)",
-            definition: "Laju dilakukannya kerja; satuan SI watt. Pada poros berputar, P = τω.",
+            definition: "Laju dilakukannya kerja; satuan SI watt. Pada poros berputar, [[tex:P = \\tau\\omega]]. [[ref:ost-rotpower]]",
           },
           {
             term: "Kecepatan sudut (ω)",
-            definition: "Laju perubahan sudut; 1 rpm = 2π/60 rad/s ≈ 0,1047 rad/s.",
+            definition: "Laju perubahan sudut; [[tex:1\\ \\text{rpm} = 2\\pi/60\\ \\text{rad/s} \\approx 0{,}1047\\ \\text{rad/s}]]. [[ref:ost-rotpower]]",
           },
           {
             term: "Rasio reduksi",
@@ -225,12 +244,12 @@ export const torqueVsPower: KnowledgeArticle = {
           },
           {
             term: "Power band",
-            definition: "Rentang putaran ketika mesin menghasilkan tenaga yang berguna untuk penggerak; bukan angka tunggal.",
+            definition: "Istilah bengkel untuk rentang putaran ketika mesin menghasilkan tenaga yang berguna untuk penggerak; bukan angka tunggal.",
           },
         ),
         note(
           "Angka aritmetika di artikel ini adalah contoh, bukan klaim dyno",
-          "Perhitungan pada bagian penerapan adalah konversi langsung dari angka arsip dengan P = τω. Satuannya dibulatkan dan tidak memperhitungkan kerugian gesekan atau aksesori. Angka “Not verified” harus dipakai bila sumber pengukuran tidak tersedia.",
+          "Perhitungan pada bagian penerapan adalah konversi langsung dari angka arsip dengan [[tex:P = \\tau\\omega]] [[ref:ost-rotpower]]. Satuannya dibulatkan dan tidak memperhitungkan kerugian gesekan atau aksesori. Angka “Not verified” harus dipakai bila sumber pengukuran tidak tersedia.",
           "limitation",
         ),
       ],
@@ -241,11 +260,11 @@ export const torqueVsPower: KnowledgeArticle = {
       heading: "Yang perlu diingat",
       content: [
         keyTakeaways(
-          "Torsi adalah efek putar suatu gaya; tenaga adalah torsi dikalikan kecepatan sudut.",
-          "Pada rpm yang sama, P = τω. Tidak ada tenaga tanpa torsi dan putaran.",
-          "Tenaga puncak bisa berada jauh di atas rpm torsi puncak karena kenaikan rpm mengompensasi penurunan torsi.",
-          "PS dan hp berbeda sekitar 1,4%; selalu periksa satuan sebelum membandingkan.",
-          "Girboks mengalikan torsi dengan mengurangi putaran; yang sampai ke roda bukan angka brosur mentah.",
+          "Torsi adalah efek putar suatu gaya; tenaga adalah torsi dikalikan kecepatan sudut. [[ref:ost-torque]] [[ref:ost-rotpower]]",
+          "Pada rpm yang sama, [[tex:P = \\tau\\omega]]. Tidak ada tenaga tanpa torsi dan putaran. [[ref:ost-rotpower]]",
+          "Tenaga puncak bisa berada jauh di atas rpm torsi puncak karena kenaikan rpm mengompensasi penurunan torsi. [[ref:ost-rotpower]]",
+          "PS dan hp berbeda sekitar 1,4%; selalu periksa satuan sebelum membandingkan. [[ref:nist-hp]]",
+          "Girboks mengalikan torsi dengan mengurangi putaran; yang sampai ke roda bukan angka brosur mentah. [[ref:ost-work-energy]]",
           "Rasio tenaga terhadap bobot adalah petunjuk kasar, bukan penentu tunggal performa.",
         ),
       ],
@@ -274,6 +293,24 @@ export const torqueVsPower: KnowledgeArticle = {
       url: "https://openstax.org/books/university-physics-volume-1/pages/10-8-work-and-power-for-rotational-motion",
       referenceType: "Book",
     }),
+    ref("horiba", {
+      title: "Engine Testing (Feature Article, English Edition No. 13)",
+      authorOrOrganization: "Shigeru Tominaga",
+      publisher: "HORIBA",
+      publicationDate: "2010-02",
+      accessedAt: "2026-12-28",
+      url: "https://static.horiba.com/fileadmin/Horiba/Company/About_HORIBA/Readout/R13E/RE13_01_08.pdf",
+      referenceType: "Technical Paper",
+    }),
+    ref("sae-j1349", {
+      title: "Engine Power Test Code — Spark Ignition and Compression Ignition — As Installed Net Power Rating (SAE J1349_201109)",
+      authorOrOrganization: "SAE International",
+      publisher: "SAE International",
+      publicationDate: "2011-09-20",
+      accessedAt: "2026-12-28",
+      url: "https://wcm14.sae.org/site/binaries/content/assets/sae-org/content/standards/reading-room/j1349_201109.pdf",
+      referenceType: "Official Documentation",
+    }),
     ref("nist-hp", {
       title: "NIST Guide to the SI, Appendix B.8: Factors for Units Listed Alphabetically",
       authorOrOrganization: "National Institute of Standards and Technology",
@@ -281,6 +318,14 @@ export const torqueVsPower: KnowledgeArticle = {
       accessedAt: "2026-12-20",
       url: "https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b8",
       referenceType: "Official Documentation",
+    }),
+    ref("ost-work-energy", {
+      title: "University Physics Volume 1 — 7.3 Work-Energy Theorem",
+      authorOrOrganization: "OpenStax",
+      publisher: "Rice University",
+      accessedAt: "2026-12-28",
+      url: "https://openstax.org/books/university-physics-volume-1/pages/7-3-work-energy-theorem",
+      referenceType: "Book",
     }),
   ],
 };

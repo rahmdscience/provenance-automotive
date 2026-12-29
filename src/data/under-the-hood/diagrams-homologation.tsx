@@ -60,7 +60,7 @@ export function HomologationDiagram({ id, alt }: { id: DiagramId; alt: string })
         {FLOW.map((box, i) => (
           <g key={box.no}>
             <rect x={box.x} y="68" width="164" height="86" fill={i === 2 ? PLATE.navyDeep : PLATE.ivory} stroke={PLATE.ink} strokeWidth="1.6" />
-            <text x={box.x + 12} y="86" fontFamily={PLATE_FONT.mono} fontSize="9" fontWeight="600" letterSpacing="1.2" fill={i === 2 ? PLATE.ivory : PLATE.red} opacity={i === 2 ? 0.8 : 1}>
+            <text x={box.x + 12} y="82" fontFamily={PLATE_FONT.mono} fontSize="9" fontWeight="600" letterSpacing="1.2" fill={i === 2 ? PLATE.ivory : PLATE.red} opacity={i === 2 ? 0.8 : 1}>
               {box.no}
             </text>
             <text x={box.x + 12} y="109" fontFamily={PLATE_FONT.display} fontSize="18" fontWeight="700" letterSpacing="0.6" fill={i === 2 ? PLATE.ivory : PLATE.ink}>
