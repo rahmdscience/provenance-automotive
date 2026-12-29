@@ -5,6 +5,7 @@ import { Reveal } from "@/components/motion/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { VehicleCard } from "@/components/ui/VehicleCard";
 import { getCategory } from "@/data/categories";
+import { getArchiveStats } from "@/data/stats";
 import type { Vehicle } from "@/data/vehicles";
 import { formatProduction, featuredCollectionSlugs, getVehicleBySlug } from "@/data/vehicles";
 
@@ -15,6 +16,7 @@ function pick(slug: string): Vehicle {
 }
 
 export function FeaturedCollection() {
+  const stats = getArchiveStats();
   const [f40, r34, porsche, rx7, sl, m3] = featuredCollectionSlugs.map(pick);
   const m3Category = getCategory(m3.category);
 
@@ -32,7 +34,7 @@ export function FeaturedCollection() {
                 href="/collection"
                 className="link-editorial group w-fit font-mono text-[11px] uppercase tracking-[0.18em] text-ink"
               >
-                Lihat semua 12 kendaraan
+                Lihat semua {stats.vehicles} kendaraan
                 <ArrowRight
                   size={14}
                   strokeWidth={1.75}

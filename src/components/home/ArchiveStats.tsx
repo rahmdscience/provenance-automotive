@@ -1,4 +1,3 @@
-import { CountUp } from "@/components/motion/CountUp";
 import { Reveal } from "@/components/motion/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { getArchiveStats } from "@/data/stats";
@@ -53,10 +52,9 @@ export function ArchiveStats() {
                 <span aria-hidden className="hidden text-ivory/35 sm:inline">{item.en}</span>
               </dt>
               <dd className="mt-6 flex items-baseline gap-2">
-                <CountUp
-                  value={item.value}
-                  className="font-display text-[clamp(4rem,8.4vw,7.5rem)] font-semibold leading-[0.82] tracking-[-0.02em] text-ivory"
-                />
+                <span className="font-display text-[clamp(4rem,8.4vw,7.5rem)] font-semibold leading-[0.82] tracking-[-0.02em] text-ivory">
+                  {String(item.value).padStart(2, "0")}
+                </span>
                 <span aria-hidden className="mb-1 inline-block h-2.5 w-2.5 bg-red" />
               </dd>
               <div className="mt-6 flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.18em] text-ivory/40">
@@ -68,7 +66,10 @@ export function ArchiveStats() {
         </dl>
 
         <div className="mt-8 flex flex-col gap-3 font-mono text-[10px] uppercase tracking-[0.18em] text-ivory/50 sm:flex-row sm:items-center sm:justify-between">
-          <p>Cakupan produksi: 1954 — 2002 · {stats.photos} foto berlisensi</p>
+          <p>
+            Cakupan produksi: {stats.productionRange.start} — {stats.productionRange.end} ·{" "}
+            {stats.photos} foto berlisensi
+          </p>
           <p>Data per Desember 2026 · Diperbarui berkala</p>
         </div>
       </div>

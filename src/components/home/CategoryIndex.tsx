@@ -3,6 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import { Reveal } from "@/components/motion/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { categories } from "@/data/categories";
+import { numberWord } from "@/data/format";
 import { getCategorySummaries } from "@/data/stats";
 
 export function CategoryIndex() {
@@ -16,7 +17,7 @@ export function CategoryIndex() {
           <SectionHeading
             index="02"
             kicker="Indeks Kategori / Categories"
-            title="Delapan Cara Membaca Sejarah"
+            title={`${numberWord(categories.length)} Cara Membaca Sejarah`}
             description="Klasifikasi arsip mengikuti peran kendaraan — bukan sekadar negara asal atau harga. Satu kendaraan dapat tercatat dalam lebih dari satu kategori."
             aside={
               <Link

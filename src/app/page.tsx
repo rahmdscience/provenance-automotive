@@ -6,6 +6,7 @@ import { ArchiveStats } from "@/components/home/ArchiveStats";
 import { CategoryIndex } from "@/components/home/CategoryIndex";
 import { FeaturedCollection } from "@/components/home/FeaturedCollection";
 import { HeroSection } from "@/components/home/HeroSection";
+import { getArchiveStats } from "@/data/stats";
 
 export const metadata: Metadata = {
   title: "PROVENANCE — The Golden Age of Automobiles",
@@ -15,6 +16,8 @@ export const metadata: Metadata = {
 };
 
 export default function HomePage() {
+  const stats = getArchiveStats();
+
   return (
     <>
       <HeroSection />
@@ -31,7 +34,7 @@ export default function HomePage() {
               Mulai Penelusuran
             </p>
             <p className="mt-3 max-w-2xl font-display text-[clamp(1.6rem,3vw,2.5rem)] font-semibold uppercase leading-[1.02] text-ink">
-              Dua belas kendaraan. Satu standar pencatatan.
+              {stats.vehicles} kendaraan. Satu standar pencatatan.
             </p>
           </div>
           <Link href="/collection" className="btn-square group shrink-0">

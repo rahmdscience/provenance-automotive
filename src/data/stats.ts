@@ -9,6 +9,11 @@ export interface ArchiveStats {
   countries: number;
   decades: number;
   photos: number;
+  categories: number;
+  productionRange: {
+    start: number;
+    end: number;
+  };
 }
 
 export function getArchiveStats(): ArchiveStats {
@@ -25,6 +30,11 @@ export function getArchiveStats(): ArchiveStats {
     countries: countries.size,
     decades: decades.size,
     photos: photoCount,
+    categories: categories.length,
+    productionRange: {
+      start: Math.min(...vehicles.map((v) => v.productionStart)),
+      end: Math.max(...vehicles.map((v) => v.productionEnd)),
+    },
   };
 }
 

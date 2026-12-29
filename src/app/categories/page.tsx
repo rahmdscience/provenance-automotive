@@ -4,13 +4,17 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight, ChevronRight } from "lucide-react";
 import { Reveal } from "@/components/motion/Reveal";
 import { categories } from "@/data/categories";
+import { numberWord } from "@/data/format";
 import { getArchiveStats, getCategorySummaries } from "@/data/stats";
 import { formatProduction, type Vehicle } from "@/data/vehicles";
 
+const archiveStats = getArchiveStats();
+
 export const metadata: Metadata = {
   title: "Kategori Arsip",
-  description:
-    "Delapan kategori PROVENANCE: Classic Sports Cars, Japanese Classics, European Classics, American Muscle Cars, Supercars, Grand Tourers, Vintage Racing Cars, dan Iconic Luxury Cars.",
+  description: `${numberWord(archiveStats.categories)} kategori PROVENANCE: ${categories
+    .map((category) => category.name)
+    .join(", ")}.`,
   alternates: { canonical: "/categories" },
 };
 
@@ -65,6 +69,7 @@ export default function CategoriesPage() {
   const summaries = getCategorySummaries();
   const stats = getArchiveStats();
   const filledCategories = summaries.filter((s) => s.count > 0).length;
+  const emptyCategories = stats.categories - filledCategories;
 
   return (
     <>
@@ -93,7 +98,7 @@ export default function CategoriesPage() {
                 Indeks Klasifikasi / Category Index
               </p>
               <h1 className="mt-6 font-display text-[clamp(3.2rem,9vw,8rem)] font-bold uppercase leading-[0.84] tracking-[-0.02em] text-ink">
-                Delapan
+                {numberWord(stats.categories)}
                 <br />
                 Kategori<span className="text-red">.</span>
               </h1>
@@ -103,7 +108,8 @@ export default function CategoriesPage() {
                 <span className="font-medium text-ink">
                   {stats.vehicles} kendaraan
                 </span>{" "}
-                tersebar dalam {filledCategories} kategori terisi, satu kategori masih menunggu akuisisi pertama.
+                tersebar dalam {filledCategories} kategori terisi, {emptyCategories} kategori masih
+                menunggu akuisisi pertama.
               </p>
             </div>
 

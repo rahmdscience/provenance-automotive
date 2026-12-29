@@ -4,8 +4,7 @@ import { ArrowRight, ArrowUpRight, AtSign, ChevronRight } from "lucide-react";
 import { Reveal } from "@/components/motion/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { creator } from "@/data/creator";
-import { getArchiveStats } from "@/data/stats";
-import { vehicles } from "@/data/vehicles";
+import { getArchiveStats, getManufacturers } from "@/data/stats";
 
 export const metadata: Metadata = {
   title: "Tentang Arsip",
@@ -82,9 +81,7 @@ const dataPolicy = [
 
 export default function AboutPage() {
   const stats = getArchiveStats();
-  const manufacturers = Array.from(new Set(vehicles.map((v) => v.manufacturer))).sort((a, b) =>
-    a.localeCompare(b),
-  );
+  const manufacturers = getManufacturers();
 
   return (
     <>
@@ -160,7 +157,7 @@ export default function AboutPage() {
                       Kategori
                     </dt>
                     <dd className="mt-1 font-display text-[34px] font-semibold leading-none text-ink">
-                      08
+                      {String(stats.categories).padStart(2, "0")}
                     </dd>
                   </div>
                 </dl>
@@ -271,7 +268,8 @@ export default function AboutPage() {
                     ))}
                   </ul>
                   <p className="mt-5 text-[14px] leading-relaxed text-ink/75">
-                    Rentang produksi kendaraan yang terarsip membentang dari 1954 hingga 2002.
+                    Rentang produksi kendaraan yang terarsip membentang dari{" "}
+                    {stats.productionRange.start} hingga {stats.productionRange.end}.
                     Fokus utama saat ini adalah mobil sport dan GT klasik dari Jepang, Eropa, dan
                     Amerika Utara. Kategori yang belum terisi dibiarkan kosong secara terbuka.
                   </p>
@@ -582,7 +580,7 @@ export default function AboutPage() {
               Mulai membaca
             </p>
             <p className="mt-3 max-w-2xl font-display text-[clamp(1.7rem,3.2vw,2.7rem)] font-semibold uppercase leading-[1.0] text-ink">
-              Dua belas lembar arsip menanti untuk ditelusuri.
+              {stats.vehicles} lembar arsip menanti untuk ditelusuri.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-5">

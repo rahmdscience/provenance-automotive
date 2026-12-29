@@ -72,7 +72,7 @@ export default function CollectionPage() {
                 </dl>
                 <p className="mt-5 flex items-center gap-2 border-t border-ink/15 pt-4 font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
                   <span aria-hidden className="h-1.5 w-1.5 bg-red" />
-                  Rentang produksi 1954 — 2002
+                  Rentang produksi {stats.productionRange.start} — {stats.productionRange.end}
                 </p>
               </div>
             </div>

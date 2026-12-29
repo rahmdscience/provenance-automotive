@@ -654,7 +654,7 @@ export function CollectionBrowser({ vehicles, categories }: CollectionBrowserPro
                 <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-ink/75">
                   {singleEmptyCategory
                     ? `Belum ada kendaraan yang tercatat di kategori ${activeCategoryLabel}. Kategori ini menunggu akuisisi pertama; sementara itu jelajahi kategori lain atau seluruh koleksi.`
-                    : "Coba longgarkan salah satu filter, gunakan istilah yang lebih umum (misalnya “Skyline”, “Turbo”, atau “1969”), atau reset semua filter untuk kembali ke 12 kendaraan."}
+                    : `Coba longgarkan salah satu filter, gunakan istilah yang lebih umum (misalnya “Skyline”, “Turbo”, atau “1969”), atau reset semua filter untuk kembali ke ${vehicles.length} kendaraan.`}
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-4">
