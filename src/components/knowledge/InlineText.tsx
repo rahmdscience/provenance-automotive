@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { getKnowledgeArticleBySlug } from "@/data/under-the-hood";
 import { getVehicleBySlug } from "@/data/vehicles";
 import { GlossaryTerm } from "./GlossaryTerm";
 import { Tex } from "./Tex";
@@ -29,9 +28,11 @@ export interface InlineTextProps {
   text: string;
   /** Map of reference id → 1-based citation number. Missing ids render nothing. */
   refNumbers?: Record<string, number>;
+  /** Slugs reachable in the current archive view (published articles + preview's own draft). */
+  articleSlugs?: ReadonlySet<string>;
 }
 
-export function InlineText({ text, refNumbers = {} }: InlineTextProps) {
+export function InlineText({ text, refNumbers = {}, articleSlugs }: InlineTextProps) {
   if (!text) return null;
 
   const nodes: React.ReactNode[] = [];
@@ -90,12 +91,12 @@ export function InlineText({ text, refNumbers = {} }: InlineTextProps) {
       }
     } else if (artSlug !== undefined) {
       const label = (artLabel ?? artSlug).trim();
-      const target = getKnowledgeArticleBySlug(artSlug.trim());
-      if (target) {
+      const slug = artSlug.trim();
+      if (articleSlugs?.has(slug)) {
         nodes.push(
           <Link
             key={`a-${key++}`}
-            href={`/under-the-hood/${target.slug}`}
+            href={`/under-the-hood/${slug}`}
             className="knowledge-inline-link"
           >
             {label}

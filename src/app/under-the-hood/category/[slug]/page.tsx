@@ -1,18 +1,18 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, Search } from "lucide-react";
 import { Reveal } from "@/components/motion/Reveal";
 import { ArticleCard } from "@/components/knowledge/ArticleCard";
 import { JsonLd } from "@/components/knowledge/JsonLd";
 import { KnowledgeBreadcrumbs } from "@/components/knowledge/KnowledgeBreadcrumbs";
+import { knowledgeCategories, toKnowledgeCard, type KnowledgeCategory } from "@/data/under-the-hood";
 import {
   getArticlesByKnowledgeCategory,
   getKnowledgeCategoryBySlug,
   getKnowledgeCategorySummaries,
-  knowledgeCategories,
-  toKnowledgeCard,
-  type KnowledgeCategory,
-} from "@/data/under-the-hood";
+  loadKnowledgeArchive,
+} from "@/lib/cms/archive";
 import { siteUrl } from "@/data/site";
 
 interface CategoryPageProps {
@@ -28,7 +28,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: CategoryPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const category = getKnowledgeCategoryBySlug(slug);
+  const category = await getKnowledgeCategoryBySlug(slug);
   if (!category) return {};
   const title = `Under the Hood: ${category.label}`;
   const description = `${category.description} Kategori ${category.code} di ruang pengetahuan UNDER THE HOOD PROVENANCE.`;
@@ -74,11 +74,12 @@ function CategoryGlyph({ category }: { category: KnowledgeCategory }) {
 
 export default async function KnowledgeCategoryPage({ params }: CategoryPageProps) {
   const { slug } = await params;
-  const category = getKnowledgeCategoryBySlug(slug);
-  if (!category) return null;
+  const category = await getKnowledgeCategoryBySlug(slug);
+  if (!category) notFound();
 
-  const articles = getArticlesByKnowledgeCategory(category.id);
-  const others = getKnowledgeCategorySummaries().filter(
+  const { categories } = await loadKnowledgeArchive();
+  const articles = await getArticlesByKnowledgeCategory(category.id);
+  const others = (await getKnowledgeCategorySummaries()).filter(
     (summary) => summary.category.id !== category.id,
   );
 
@@ -193,7 +194,7 @@ export default async function KnowledgeCategoryPage({ params }: CategoryPageProp
               {articles.map((article, index) => (
                 <Reveal key={article.slug} delay={index * 0.05}>
                   <ArticleCard
-                    card={toKnowledgeCard(article)}
+                    card={toKnowledgeCard(article, categories)}
                     priority={index < 3}
                     sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
                   />

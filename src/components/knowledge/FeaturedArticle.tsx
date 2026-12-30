@@ -6,14 +6,21 @@ import {
   resolveArticleHero,
   toKnowledgeCard,
   type KnowledgeArticle,
+  type KnowledgeCategory,
 } from "@/data/under-the-hood";
 import { formatArticleDate } from "@/data/under-the-hood/format";
 import { ArticleVisual } from "./ArticleVisual";
 import { PhotoCredit } from "./PhotoCredit";
 
 /** Editorial lead story on the Under the Hood index. */
-export function FeaturedArticle({ article }: { article: KnowledgeArticle }) {
-  const card = toKnowledgeCard(article);
+export function FeaturedArticle({
+  article,
+  categories,
+}: {
+  article: KnowledgeArticle;
+  categories?: KnowledgeCategory[];
+}) {
+  const card = toKnowledgeCard(article, categories);
   const hero = resolveArticleHero(article);
 
   return (
@@ -57,7 +64,7 @@ export function FeaturedArticle({ article }: { article: KnowledgeArticle }) {
                 <p className="max-w-lg text-[13px] leading-relaxed text-ink/75">
                   {hero?.kind === "photo"
                     ? hero.caption
-                    : hero?.kind === "diagram"
+                    : hero?.kind === "diagram" || hero?.kind === "media"
                       ? hero.caption
                       : "Berkas ini tidak menyertakan foto arsip; visualnya dibangun dari tipografi dan diagram."}
                 </p>
@@ -66,6 +73,10 @@ export function FeaturedArticle({ article }: { article: KnowledgeArticle }) {
                 ) : hero?.kind === "diagram" ? (
                   <p className="shrink-0 font-mono text-[9.5px] uppercase tracking-[0.16em] text-muted">
                     {hero.diagram.honesty}
+                  </p>
+                ) : hero?.kind === "media" ? (
+                  <p className="shrink-0 font-mono text-[9.5px] uppercase tracking-[0.16em] text-muted">
+                    {hero.credit || "Media Editorial"}
                   </p>
                 ) : null}
               </figcaption>

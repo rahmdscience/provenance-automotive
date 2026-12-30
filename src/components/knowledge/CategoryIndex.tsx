@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { getKnowledgeCategorySummaries } from "@/data/under-the-hood";
+import { getKnowledgeCategorySummaries } from "@/lib/cms/archive";
 
 /** Directory of the seven knowledge categories with real article counts. */
-export function CategoryIndex() {
-  const summaries = getKnowledgeCategorySummaries();
+export async function CategoryIndex() {
+  const summaries = await getKnowledgeCategorySummaries();
 
   return (
     <div className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">

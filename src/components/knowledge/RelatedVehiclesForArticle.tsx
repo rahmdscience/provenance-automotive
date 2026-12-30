@@ -8,6 +8,7 @@ import {
   type KnowledgeArticle,
 } from "@/data/under-the-hood";
 
+
 /**
  * Vehicles connected to an article. Each link opens the vehicle's archive
  * sheet, where the same relation appears under RELATED KNOWLEDGE.

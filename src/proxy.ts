@@ -1,10 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { knowledgeCategories } from "@/data/under-the-hood/categories";
-import { getKnowledgeArticles } from "@/data/under-the-hood";
 import { vehicles } from "@/data/vehicles";
+import { isPublishedKnowledgeSlug } from "@/lib/cms/public-check";
+import { ADMIN_COOKIE, verifyAdminSessionToken } from "@/lib/cms/session-token";
 
 const vehicleSlugs = new Set(vehicles.map((vehicle) => vehicle.slug));
-const articleSlugs = new Set(getKnowledgeArticles().map((article) => article.slug));
 const categorySlugs = new Set(knowledgeCategories.map((category) => category.slug));
 
 function decodeSegment(segment: string): string {
@@ -29,12 +29,35 @@ function rewriteToNotFound(request: NextRequest) {
  * The vehicle page is a partially prerendered route (static shell + streamed
  * params), so an unknown slug would first stream the shell with HTTP 200
  * before `notFound()` could react. The knowledge routes use the same guard so
- * unknown article slugs, unknown category slugs and sub-paths under a category
- * answer with a deterministic, real 404 (the editorial not-found page) — cold
- * or warm — while the URL stays put.
+ * unknown article slugs, unpublished drafts, unknown category slugs and
+ * sub-paths under a category answer with a deterministic, real 404 status —
+ * while the URL stays put.
+ *
+ * Article slugs come from the CMS overlay (D1 in production, local store in
+ * development), so newly published files are reachable immediately and drafts
+ * or scheduled-future files never are.
  */
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  // Admin desk: redirect unauthenticated requests before any admin HTML streams.
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) {
+    if (pathname === "/admin/login") return NextResponse.next();
+    const token = request.cookies.get(ADMIN_COOKIE)?.value;
+    let session = null;
+    if (token) {
+      try {
+        session = await verifyAdminSessionToken(token);
+      } catch {
+        session = null;
+      }
+    }
+    if (session) return NextResponse.next();
+    const url = request.nextUrl.clone();
+    url.pathname = "/admin/login";
+    url.search = "";
+    return NextResponse.redirect(url);
+  }
 
   const vehicleMatch = /^\/vehicles\/([^/]+)\/?$/.exec(pathname);
   if (vehicleMatch) {
@@ -57,7 +80,14 @@ export function proxy(request: NextRequest) {
 
   const articleMatch = /^\/under-the-hood\/([^/]+)\/?$/.exec(pathname);
   if (articleMatch) {
-    if (articleSlugs.has(decodeSegment(articleMatch[1]))) return NextResponse.next();
+    let published = false;
+    try {
+      published = await isPublishedKnowledgeSlug(decodeSegment(articleMatch[1]));
+    } catch (error) {
+      console.error("[proxy] gagal memeriksa slug artikel:", error);
+      published = false;
+    }
+    if (published) return NextResponse.next();
     return rewriteToNotFound(request);
   }
 
@@ -65,5 +95,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/vehicles/:path*", "/under-the-hood/:path*"],
+  matcher: ["/vehicles/:path*", "/under-the-hood/:path*", "/admin/:path*"],
 };

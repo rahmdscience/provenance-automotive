@@ -3,7 +3,7 @@ import {
   getKnowledgeArticles,
   getKnowledgeStats,
   getVehiclesWithKnowledge,
-} from "@/data/under-the-hood";
+} from "@/lib/cms/archive";
 import { formatArticleDate } from "@/data/under-the-hood/format";
 import { creator } from "@/data/creator";
 import { KnowledgeBreadcrumbs } from "./KnowledgeBreadcrumbs";
@@ -17,14 +17,14 @@ const jumpLinks = [
   { href: "#kendaraan", index: "06", label: "Kendaraan tertaut" },
 ];
 
-export function KnowledgeMasthead() {
-  const stats = getKnowledgeStats();
-  const latestUpdate = getKnowledgeArticles()
+export async function KnowledgeMasthead() {
+  const stats = await getKnowledgeStats();
+  const latestUpdate = (await getKnowledgeArticles())
     .map((article) => article.updatedAt ?? article.publishedAt ?? "")
     .filter(Boolean)
     .sort()
     .at(-1);
-  const linkedVehicles = getVehiclesWithKnowledge().length;
+  const linkedVehicles = (await getVehiclesWithKnowledge()).length;
 
   const ledger = [
     { k: "Berkas", v: stats.articles },

@@ -1,6 +1,6 @@
 # PROVENANCE — Arsip Otomotif
 
-Situs editorial statis bertema arsip museum otomotif: katalog kendaraan klasik dan legendaris, lembar spesifikasi teknis, ilustrasi empat tampak, galeri foto berlisensi, serta catatan sejarah. Dibangun oleh **Rahmad Sains Al Hafidz** ([@rahmdsai](https://www.instagram.com/rahmdsai/)).
+Situs editorial bertema arsip museum otomotif: katalog kendaraan klasik dan legendaris, lembar spesifikasi teknis, ilustrasi empat tampak, galeri foto berlisensi, catatan sejarah, serta UNDER THE HOOD dengan Meja Editorial (CMS) untuk mengelola artikel, kategori, dan media. Dibangun oleh **Rahmad Sains Al Hafidz** ([@rahmdsai](https://www.instagram.com/rahmdsai/)).
 
 ## Menjalankan
 
@@ -12,6 +12,22 @@ npm run start -- -p 3000
 ```
 
 Setel `NEXT_PUBLIC_SITE_URL` (mis. `https://domain-anda.tld`) sebelum build produksi agar `canonical`, Open Graph, `sitemap.xml`, dan `robots.txt` memakai domain yang benar. Tanpa itu, situs memakai origin pengganti `https://provenance.example`.
+
+### Menyiapkan Meja Editorial secara lokal
+
+Tanpa binding Cloudflare, CMS menyimpan data ke folder lokal `.cms/` (gitignored) sehingga `/admin` bisa dicoba langsung di `next dev`/`next start`.
+
+1. Buat kata sandi editorial (minimal 12 karakter) dan hash-nya:
+
+   ```bash
+   npm run hash:admin -- "kata-sandi-panjang-anda"
+   ```
+
+   Perintah ini mencetak `ADMIN_PASSWORD_HASH` dan `AUTH_SECRET`. Format hash memakai pemisah titik dua (`pbkdf2:sha256:210000:<salt>:<hash>`) agar pemuat `.env` tidak mengekspansi tanda `$`.
+
+2. Salin `.env.example` menjadi `.env.local` (untuk `next dev`/`next start`; `.dev.vars` untuk `wrangler` preview), lalu isi `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH`, dan `AUTH_SECRET` (minimal 24 karakter). Variabel opsional `CMS_LOCAL_DIR` mengganti lokasi `.cms/`.
+3. Jalankan aplikasi, buka `/admin/login`, dan masuk dengan akun tersebut. Sesi disimpan pada cookie HMAC `provenance_admin` (httpOnly, SameSite lax, Secure di luar localhost, berlaku 12 jam). Login dibatasi 8 percobaan gagal per 10 menit per email+IP (in-memory, best-effort per instance).
+4. Ingin mengosongkan data lokal? Hentikan server lalu hapus folder `.cms/`.
 
 ## Deploy ke Cloudflare Workers
 
@@ -25,20 +41,64 @@ Di dashboard Cloudflare (**Worker → Settings → Build**), gunakan:
 
 Untuk mencoba di runtime Workers secara lokal: `npm run preview`. Untuk deploy dari mesin lokal setelah `npx wrangler login`: `npm run deploy`.
 
+### Sumber daya Cloudflare untuk CMS
+
+`wrangler.jsonc` sudah mendefinisikan binding D1 `CMS_DB` dan R2 `CMS_MEDIA`, tetapi `database_id` masih placeholder. Sebelum deploy produksi:
+
+```bash
+npx wrangler d1 create provenance-cms          # salin database_id ke wrangler.jsonc
+npx wrangler r2 bucket create provenance-cms-media
+npx wrangler d1 migrations apply CMS_DB --remote
+npx wrangler secret put ADMIN_EMAIL
+npx wrangler secret put ADMIN_PASSWORD_HASH
+npx wrangler secret put AUTH_SECRET
+```
+
+Untuk preview lokal dengan runtime Workers (`npm run preview`), terapkan migrasi ke D1 lokal (`npx wrangler d1 migrations apply CMS_DB --local`) dan isi `.dev.vars`. Aplikasi juga membuat tabel `cms_documents` secara malas saat kueri pertama, tetapi migrasi di `migrations/` tetap disediakan untuk provisioning yang eksplisit.
+
+## Meja Editorial (CMS)
+
+Meja Editorial adalah CMS internal untuk UNDER THE HOOD. Semua rute `/admin/*` (kecuali `/admin/login`) dan API `/api/admin/media` dilindungi; permintaan tanpa sesi valid diarahkan ke halaman masuk atau dijawab `401`.
+
+### Alur kerja editorial
+
+- **Daftar artikel** (`/admin/articles`): tab status Terbit / Terjadwal / Draf, pencarian, dan tombol duplikat. Artikel arsip dasar yang belum disunting ditandai sebagai berkas arsip; menyuntingnya membuat overlay CMS tanpa mengubah data TypeScript.
+- **Editor** (`/admin/articles/[id]`): mengubah identitas (judul, slug, ringkasan, kategori, tingkat, jenis konten, penulis, tanggal, tag), hero (foto arsip, media CMS, diagram, atau kosong), bagian bernomor, seluruh 15 jenis blok (paragraf, heading, daftar, langkah, tabel, catatan, rumus, analogi, penerapan, glosarium, poin kunci, gambar, diagram, artikel terkait, kendaraan terkait), rujukan, artikel terkait, dan kendaraan terkait. Panel samping menampilkan kesalahan validasi dan peringatan secara langsung.
+- **Aksi simpan**: Simpan perubahan / simpan draf, Terbitkan sekarang, Jadwalkan terbit (tanggal+jam), atau kembalikan ke draf. Penerbitan dan penjadwalan memakai validasi integritas yang sama dengan arsip dasar (batas analogi, blok interpretasi, rujukan terkutip, LaTeX, relasi kendaraan, dan bentrok slug); draf boleh disimpan meski belum lolos. Artikel terjadwal otomatis tampil di publik begitu waktunya lewat, tanpa cron atau build ulang.
+- **Pratinjau** (`/admin/articles/[id]/preview`): merender artikel apa pun (draf/terjadwal/terbit) dengan komponen artikel publik, ditandai banner pratinjau, dan tidak diindeks mesin pencari.
+- **Kategori** (`/admin/categories`): 7 kategori memiliki kode dan slug tetap; yang bisa disunting adalah label, deskripsi, dan topik. Tombol reset mengembalikan teks kategori ke arsip dasar.
+- **Media** (`/admin/media`): unggah gambar (JPEG, PNG, WebP, AVIF, GIF; SVG ditolak), maksimal 12 MB. Nama berkas dan dimensi dibaca otomatis dari berkas; alt text wajib untuk dipakai sebagai hero. Berkas disimpan di R2 (atau `.cms/media`) dan disajikan lewat `/media/<key>` dengan `Cache-Control: immutable` serta `X-Content-Type-Options: nosniff`; validator menolak berkas yang bukan gambar meski ekstensi/MIME-nya mengaku gambar. Media yang masih dirujuk artikel (termasuk draf) tidak bisa dihapus.
+- **Hapus artikel**: artikel CMS baru dihapus permanen beserta draf; overlay pada artikel arsip dasar dihapus untuk mengembalikan versi arsip dasar.
+- **Batch/ekspor**: belum ada. Data CMS tersimpan sebagai dokumen JSON generik di tabel `cms_documents` (D1) atau `.cms/documents.json`; media di R2 atau `.cms/media/`.
+
+### Keamanan
+
+- Autentikasi memakai satu akun (`ADMIN_EMAIL`) dengan verifikasi PBKDF2-SHA256 210.000 iterasi dan perbandingan waktu-konstan. Kata sandi asli tidak pernah disimpan; hanya hash di `ADMIN_PASSWORD_HASH`.
+- Sesi berupa cookie `provenance_admin` bertanda tangan HMAC-SHA256 (`AUTH_SECRET` minimal 24 karakter), httpOnly, SameSite lax, Secure di luar localhost, berlaku 12 jam. `src/lib/cms/session-token.ts` dipakai bersama oleh server action, route handler, dan `src/proxy.ts`.
+- Percobaan login gagal dibatasi 8 kali per 10 menit per email+IP. Throttle bersifat in-memory dan best-effort per instance Worker; gunakan kata sandi panjang dan `AUTH_SECRET` acak untuk produksi.
+- Konten artikel dirender dari data bertipe tanpa `dangerouslySetInnerHTML` liar; satu-satunya pengecualian adalah keluaran KaTeX server dengan `trust: false` untuk rumus LaTeX dari data editorial.
+
 ## Struktur
 
 | Path | Isi |
 |---|---|
 | `src/app/` | Rute App Router: `/`, `/collection`, `/vehicles/[slug]`, `/categories`, `/under-the-hood`, `/under-the-hood/[slug]`, `/under-the-hood/category/[slug]`, `/about`, `/credits`, `/not-found`, `sitemap.ts`, `robots.ts`, `proxy.ts` |
+| `src/app/admin/` | Meja Editorial: `/admin/login`, dashboard `/admin`, daftar artikel, editor artikel + pratinjau, perpustakaan media `/admin/media`, pengaturan kategori `/admin/categories` |
+| `src/app/api/admin/media/` | Route handler terautentikasi untuk unggah/daftar/sunting/hapus metadata media |
+| `src/app/media/[...key]/` | Penyaji berkas media CMS dari R2 atau `.cms/media` dengan key tervalidasi dan cache immutable |
+| `src/lib/cms/` | Lapisan CMS: `store.ts` (D1/R2 + fallback filesystem), `articles.ts` (CRUD, overlay baseline, validasi, jadwal), `archive.ts` (gabungan arsip saat request), `media.ts`, `auth.ts`, `session-token.ts`, `public-check.ts` |
 | `src/components/home` | Hero, koleksi unggulan, indeks kategori, statistik arsip, teaser about |
 | `src/components/collection` | Peramban koleksi berbasis query string (cari, filter, urut, grid/daftar) |
 | `src/components/vehicle` | Hero kendaraan, sub-nav scroll-spy, spesifikasi, gambar teknik + lightbox, fakta, galeri + lightbox, kendaraan terkait, pager |
 | `src/components/knowledge` | Komponen UNDER THE HOOD: masthead, artikel unggulan, indeks kategori, peramban arsip, catatan editorial, blok artikel (termasuk catatan interpretasi editorial), renderer rujukan, teks inline, `Tex` (KaTeX), daftar isi, aksi baca, artikel/kendaraan terkait, pager |
-| `src/data/under-the-hood/` | Kategori, 10 berkas pengetahuan (`articles/`), metadata 10 diagram edukasi (`diagram-meta.ts`), helper blok, validasi, dan selektor relasi (`index.ts`, `format.ts`, `types.ts`) |
+| `src/data/under-the-hood/` | Kategori, arsip dasar 10 berkas (`baseline.ts` + modul `articles/`), metadata 10 diagram edukasi (`diagram-meta.ts`), helper blok, validasi (`validate.ts`), dan selektor relasi (`index.ts`, `format.ts`, `types.ts`) |
 | `src/data/vehicles.ts` | 12 entri kendaraan (PRV-001 … PRV-012), spesifikasi, sejarah, fakta, sumber |
 | `src/data/photos.ts` | 92 foto Wikimedia Commons beserta penulis, lisensi, dan URL sumber |
 | `src/data/categories.ts`, `stats.ts` | 8 kategori dan agregasi statistik |
 | `src/data/creator.ts`, `site.ts` | Profil pembuat dan origin situs |
+| `src/components/site/SiteChrome.tsx` | Menyembunyikan navigasi/footer publik di rute `/admin` |
+| `migrations/` | SQL migrasi D1 (`0001_cms_documents.sql`) |
+| `scripts/hash-admin-password.mjs` | Pembuat hash PBKDF2 dan `AUTH_SECRET` untuk akun editorial |
 | `public/images/vehicles/` | Berkas foto per kendaraan (hero + galeri) |
 
 ## Catatan data
@@ -47,11 +107,13 @@ Untuk mencoba di runtime Workers secara lokal: `npm run preview`. Untuk deploy d
 - Gambar teknik empat tampak adalah gambar arsip yang disajikan di PROVENANCE, bukan blueprint pabrikan. Situs menyajikan varian AVIF dan WebP (800/1280/1920 px); berkas JPEG sumber disimpan lokal di `img/gamtek/` dan tidak ikut di-commit.
 - Diagram UNDER THE HOOD juga disajikan sebagai varian AVIF dan WebP (800/1280/1920 px) di `public/images/under-the-hood/<slug-artikel>/`; berkas JPEG sumber disimpan lokal di `img/under-the-hood/` dan tidak ikut di-commit.
 - Nilai spesifikasi yang belum terverifikasi ditulis `Not available`.
-- Statistik arsip dihitung langsung dari data di `src/data/`.
+- Statistik arsip dihitung dari arsip dasar di `src/data/` yang digabung dengan artikel terbit di CMS saat request.
 
 ## UNDER THE HOOD — arsip pengetahuan
 
-UNDER THE HOOD adalah ruang pengetahuan editorial PROVENANCE: penjelasan rekayasa, aerodinamika, sejarah, dan budaya otomotif yang menyatu dengan identitas arsip museum. Tidak ada CMS atau basis data — seluruh berkas adalah data TypeScript bertipe di `src/data/under-the-hood/` dan dirender sebagai halaman statis oleh App Router.
+UNDER THE HOOD adalah ruang pengetahuan editorial PROVENANCE: penjelasan rekayasa, aerodinamika, sejarah, dan budaya otomotif yang menyatu dengan identitas arsip museum. Sumber kebenarannya adalah 10 berkas arsip dasar bertipe TypeScript di `src/data/under-the-hood/` yang dilapisi oleh dokumen CMS (D1 di produksi, `.cms/` secara lokal) saat request.
+
+Setiap `id` artikel memiliki tepat satu versi aktif: selama belum ada dokumen CMS untuk `id` tersebut, arsip dasar yang dipakai; setelah disunting lewat Meja Editorial, dokumen CMS menjadi overlay untuk `id` itu. Menghapus override mengembalikan berkas ke versi arsip dasar. Artikel CMS baru mendapat `id` berikutnya (`UTH-011`, `UTH-012`, …). Semua halaman publik, sitemap, pencarian, kategori, dan halaman kendaraan membaca arsip gabungan ini pada waktu request (`export const instant = false`), sehingga terbit/jadwal langsung berlaku tanpa build ulang. `src/proxy.ts` memeriksa metadata slug yang benar-benar terlihat publik (beserta jadwal yang sudah jatuh tempo) dan menulis ulang slug draf/terjadwal/asing ke `/arsip-tidak-ditemukan` dengan status 404 asli.
 
 ### Rute
 
@@ -62,7 +124,7 @@ UNDER THE HOOD adalah ruang pengetahuan editorial PROVENANCE: penjelasan rekayas
 | `/under-the-hood/category` | Direktori 7 kategori |
 | `/under-the-hood/category/[slug]` | Berkas per kategori, jumlah nyata, kategori lain, tautan filter ke arsip |
 
-Rute dibangun sebagai konten statis (SSG). `src/proxy.ts` menjaga `/vehicles/:slug` dan seluruh rute UNDER THE HOOD: slug artikel/kategori yang tidak dikenal, sub-jalur liar, dan slug kendaraan tak dikenal ditulis ulang ke halaman editorial 404 (`/arsip-tidak-ditemukan`) sehingga status HTTP-nya benar-benar 404. Artikel yang belum `status: "published"` tidak pernah masuk indeks, pencarian, sitemap, atau daftar relasi.
+Rute publik UNDER THE HOOD dibangun saat request (`export const instant = false`) karena arsip yang terlihat adalah gabungan arsip dasar dan dokumen CMS, termasuk artikel terjadwal yang sudah jatuh tempo. `src/proxy.ts` menjaga `/vehicles/:slug` dan seluruh rute UNDER THE HOOD: slug artikel/kategori yang tidak dikenal, sub-jalur liar, dan slug kendaraan tak dikenal ditulis ulang ke halaman editorial 404 (`/arsip-tidak-ditemukan`) sehingga status HTTP-nya benar-benar 404. Artikel yang belum `status: "published"` (atau terjadwal di masa depan) tidak pernah masuk indeks, pencarian, sitemap, atau daftar relasi.
 
 ### Struktur data
 
@@ -77,11 +139,11 @@ Rute dibangun sebagai konten statis (SSG). `src/proxy.ts` menjaga `/vehicles/:sl
 
 ### Menambah berkas pengetahuan
 
-1. Buat `src/data/under-the-hood/articles/<slug>.ts` yang mengekspor `KnowledgeArticle`: `id` baru (`UTH-011`, …), `slug`, `order`, `status` (`"draft"` atau `"published"`), `category` (salah satu id kategori), `title`, `subtitle`, `excerpt`, `contentType`, `difficulty`, `author`, `publishedAt`, `updatedAt` (ISO `YYYY-MM-DD`), `tags`, `hero` (foto arsip dengan `vehicleSlug` + crop, diagram, atau kosong untuk tata letak tipografis), `sections` (7 bagian dengan `id` tetap: `konsep`, `cara-kerja`, `sains`, `penerapan`, `analogi`, `wawasan`, `poin-kunci`), `references`, `relatedArticles`, dan `relatedVehicles`.
-2. Impor artikel baru di `src/data/under-the-hood/index.ts` dan tambahkan ke array `allKnowledgeArticles` (diagram baru didaftarkan di `diagram-meta.ts`; siapkan varian gambar 800/1280/1920 AVIF+WebP di `public/images/under-the-hood/<slug-artikel>/`).
-3. Tulis isi memakai helper blok. Kutipan memakai `[[ref:<id>]]`; rujukan wajib punya `url` sumber yang bisa diverifikasi dan harus dikutip di dalam teks. Tulis rumus dengan LaTeX (blok `formula` atau `[[tex:...]]` inline). Jangan mengarang angka, kutipan, atau tautan; tulis `"Not available"` / `"Not verified"` bila belum terverifikasi. Opini redaksi dibungkus `interpretation(title, text)`, dan setiap analogi wajib punya `limit`.
+1. Untuk artikel baru, gunakan Meja Editorial: tombol **Artikel Baru** membuat draf `UTH-0xx` berikutnya dengan blok editor lengkap. Isi dan sunting lewat `/admin/articles/[id]`, lalu terbitkan atau jadwalkan.
+2. Untuk menambah berkas ke arsip dasar berbasis kode (mis. saat pengembangan fitur atau migrasi data): buat `src/data/under-the-hood/articles/<slug>.ts` yang mengekspor `KnowledgeArticle` dengan bentuk yang sama seperti 10 berkas yang ada, lalu impor di `src/data/under-the-hood/baseline.ts` dan tambahkan ke `baselineKnowledgeArticles`. Jangan mengedit artikel yang sudah di-overlay CMS karena dokumen CMS yang akan menang saat request.
+3. Tulis isi dengan helper blok. Kutipan memakai `[[ref:<id>]]`; rujukan wajib punya `url` sumber yang bisa diverifikasi dan harus dikutip di dalam teks. Tulis rumus dengan LaTeX (blok `formula` atau `[[tex:...]]` inline). Jangan mengarang angka, kutipan, atau tautan; tulis `"Not available"` / `"Not verified"` bila belum terverifikasi. Opini redaksi memakai blok `note` varian `"interpretation"`, dan setiap analogi wajib punya `limit`.
 4. Relasi artikel→kendaraan ditulis di `relatedVehicles` (slug kendaraan harus ada); relasi sebaliknya muncul otomatis di halaman kendaraan bagian `#pengetahuan` (sub-nav 08). Artikel terkait boleh menyebut slug artikel lain; bila kosong, selektor memilih artikel sekategori/lain secara aman.
-5. Jalankan `npx tsc --noEmit`, `npx eslint .`, dan `npm run build`. Untuk memeriksa integritas data:
+5. Jalankan `npx tsc --noEmit`, `npx eslint .`, dan `npm run build`. Untuk memeriksa integritas arsip dasar:
 
 ```bash
 npx --yes tsx -e "import { knowledgeIntegrityReport, getKnowledgeStats } from './src/data/under-the-hood/index'; console.log(knowledgeIntegrityReport, getKnowledgeStats());"
@@ -93,7 +155,7 @@ npx --yes tsx -e "import { knowledgeIntegrityReport, getKnowledgeStats } from '.
 - Filter: kategori, tingkat kesulitan, jenis konten, tag. Urutan: terbaru diterbitkan (default), terakhir diperbarui, A–Z, estimasi waktu baca. Semua keadaan tersimpan di query string (`q`, `category`, `difficulty`, `type`, `tag`, `sort`) dan dipulihkan saat halaman dimuat ulang atau dibagikan; parameter tak dikenal diabaikan dengan aman.
 - Hasil kosong menampilkan panel `NO MATCHING RECORDS` dengan tombol reset dan saran cepat. Tanpa paginasi.
 - Metadata artikel memakai `title` dari judul bersih, `description` dari ringkasan, canonical, Open Graph `article` + gambar hanya bila hero benar-benar foto, serta JSON-LD `TechArticle` yang hanya memuat data nyata (tanggal valid, waktu baca terhitung, rujukan tidak pernah dikarang).
-- `sitemap.xml` memuat indeks pengetahuan, direktori kategori, 10 artikel, dan 7 kategori, di samping rute lama.
+- `sitemap.xml` memuat indeks pengetahuan, direktori kategori, seluruh artikel yang terlihat publik saat request (arsip dasar + CMS terbit/jatuh tempo), dan 7 kategori, di samping rute lama.
 
 ### Aksesibilitas, print, dan QA
 
@@ -101,4 +163,4 @@ npx --yes tsx -e "import { knowledgeIntegrityReport, getKnowledgeStats } from '.
 - Artikel memakai `aria-labelledby`, breadcrumb, tabel dalam region yang bisa difokus, diagram dalam region yang bisa difokus, tombol dengan label, `aria-live` untuk umpan balik salin/bagikan, serta menghormati `prefers-reduced-motion`.
 - Pada layar di bawah 768 px, diagram 16:9 tidak menyusut sampai teksnya tidak terbaca: pelat diagram memakai kanvas gulir horizontal (sekitar 730 px) dengan region yang bisa difokus, petunjuk “geser diagram”, dan tanpa overflow halaman. Semua label tetap utuh dan dapat dijangkau dengan geser atau keyboard.
 - Stylesheet `@media print` di `src/app/globals.css` menyembunyikan navigasi, daftar isi, aksi, pager, blok terkait, dan petunjuk geser diagram, mengembalikan kanvas diagram ke lebar cetak tanpa gulir, lalu meratakan artikel menjadi tinta hitam di atas putih.
-- QA dilakukan dengan `tsc`, ESLint, validasi `knowledgeIntegrityReport`, build produksi, audit Playwright untuk seluruh rute lama dan baru (status, 404, pencarian/filter/urut, URL state, seluruh 10 artikel, 7 kategori, 12 kendaraan, lebar 375/768/1024/1440, reduced-motion, print, KaTeX, kutipan, serta pemeriksaan gambar diagram dan varian responsifnya), lalu build OpenNext + `wrangler deploy --dry-run`.
+- QA dilakukan dengan `tsc`, ESLint, validasi `knowledgeIntegrityReport`, build produksi, audit Playwright untuk seluruh rute lama dan baru (status, 404, pencarian/filter/urut, URL state, seluruh 10 artikel, 7 kategori, 12 kendaraan, lebar 375/768/1024/1440, reduced-motion, print, KaTeX, kutipan, serta pemeriksaan gambar diagram dan varian responsifnya), audit CMS (autentikasi dan guard, unggah/validasi/hapus media, draf/pratinjau/terbit/jadwal, override dan revert arsip dasar, kategori, 15 jenis blok, 404 pratinjau, lebar 375–1440 tanpa overflow), lalu build OpenNext + `wrangler deploy --dry-run`.

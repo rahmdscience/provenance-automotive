@@ -1,28 +1,70 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, CircleAlert, Info, Quote, TriangleAlert } from "lucide-react";
-import { getKnowledgeArticleBySlug, resolvePhotoRef } from "@/data/under-the-hood";
-import type { ArticleBlock, ArticlePhotoRef } from "@/data/under-the-hood/types";
+import { resolvePhotoRef } from "@/data/under-the-hood";
+import type { ArticleBlock, ArticleMediaRef, ArticlePhotoRef } from "@/data/under-the-hood/types";
 import { getVehicleBySlug } from "@/data/vehicles";
 import { DiagramPlate } from "./DiagramPlate";
 import { InlineText } from "./InlineText";
 import { PhotoCredit } from "./PhotoCredit";
 import { Tex } from "./Tex";
 
+export interface ArticleLookupEntry {
+  id: string;
+  slug: string;
+  title: string;
+}
+
 interface BlockProps {
   block: ArticleBlock;
   refNumbers: Record<string, number>;
+  articleSlugs?: ReadonlySet<string>;
+  articleLookup?: Readonly<Record<string, ArticleLookupEntry>>;
 }
 
 function ImageFigure({
   photo,
+  media,
   alt,
   caption,
 }: {
-  photo: ArticlePhotoRef;
+  photo?: ArticlePhotoRef;
+  media?: ArticleMediaRef;
   alt: string;
   caption?: string;
 }) {
+  if (media) {
+    return (
+      <figure className="knowledge-figure knowledge-wide border border-ink/20 bg-ivory">
+        <div
+          className="relative w-full overflow-hidden bg-sand/25"
+          style={{ aspectRatio: `${media.width} / ${media.height}` }}
+        >
+          <Image
+            src={media.src}
+            alt={alt}
+            fill
+            sizes="(max-width: 1024px) 100vw, 760px"
+            className="object-cover"
+          />
+          <span className="pointer-events-none absolute left-0 top-0 bg-paper/95 px-3 py-1.5 font-mono text-[9.5px] uppercase tracking-[0.16em] text-ink">
+            Media Editorial
+          </span>
+        </div>
+        <figcaption className="flex flex-col gap-2 border-t border-ink/20 px-4 py-3.5 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
+          <p className="max-w-xl text-[13.5px] leading-relaxed text-ink/80">
+            {caption?.trim() || alt}
+          </p>
+          {media.credit && (
+            <p className="shrink-0 font-mono text-[9.5px] uppercase leading-relaxed tracking-[0.12em] text-muted sm:text-right">
+              {media.credit}
+            </p>
+          )}
+        </figcaption>
+      </figure>
+    );
+  }
+  if (!photo) return null;
   const resolved = resolvePhotoRef(photo);
   if (!resolved) return null;
   const vehicle = getVehicleBySlug(resolved.vehicleSlug);
@@ -54,7 +96,15 @@ function ImageFigure({
   );
 }
 
-function NoteBlock({ block, refNumbers }: { block: Extract<ArticleBlock, { type: "note" }>; refNumbers: Record<string, number> }) {
+function NoteBlock({
+  block,
+  refNumbers,
+  articleSlugs,
+}: {
+  block: Extract<ArticleBlock, { type: "note" }>;
+  refNumbers: Record<string, number>;
+  articleSlugs?: ReadonlySet<string>;
+}) {
   const variant = block.variant ?? "note";
   const label =
     variant === "limitation"
@@ -87,7 +137,7 @@ function NoteBlock({ block, refNumbers }: { block: Extract<ArticleBlock, { type:
           {block.title}
         </h4>
         <p className="mt-2 text-[14.5px] leading-[1.75] text-ink/80">
-          <InlineText text={block.text} refNumbers={refNumbers} />
+          <InlineText text={block.text} refNumbers={refNumbers} articleSlugs={articleSlugs} />
         </p>
       </div>
     </aside>
@@ -98,12 +148,12 @@ function NoteBlock({ block, refNumbers }: { block: Extract<ArticleBlock, { type:
  * Safe renderer for every editorial block type. Unknown or malformed blocks
  * render nothing rather than throwing or injecting markup.
  */
-export function BlockRenderer({ block, refNumbers }: BlockProps) {
+export function BlockRenderer({ block, refNumbers, articleSlugs, articleLookup }: BlockProps) {
   switch (block.type) {
     case "paragraph":
       return (
         <p className="knowledge-p">
-          <InlineText text={block.text} refNumbers={refNumbers} />
+          <InlineText text={block.text} refNumbers={refNumbers} articleSlugs={articleSlugs} />
         </p>
       );
 
@@ -111,13 +161,13 @@ export function BlockRenderer({ block, refNumbers }: BlockProps) {
       if (block.level === 2) {
         return (
           <h3 className="knowledge-h2 knowledge-p">
-            <InlineText text={block.text} refNumbers={refNumbers} />
+            <InlineText text={block.text} refNumbers={refNumbers} articleSlugs={articleSlugs} />
           </h3>
         );
       }
       return (
         <h4 className="knowledge-h3 knowledge-p">
-          <InlineText text={block.text} refNumbers={refNumbers} />
+          <InlineText text={block.text} refNumbers={refNumbers} articleSlugs={articleSlugs} />
         </h4>
       );
 
@@ -127,7 +177,7 @@ export function BlockRenderer({ block, refNumbers }: BlockProps) {
         <ListTag className={`knowledge-list ${block.ordered ? "knowledge-list-ol" : ""}`}>
           {block.items.map((item, index) => (
             <li key={index}>
-              <InlineText text={item} refNumbers={refNumbers} />
+              <InlineText text={item} refNumbers={refNumbers} articleSlugs={articleSlugs} />
             </li>
           ))}
         </ListTag>
@@ -135,7 +185,14 @@ export function BlockRenderer({ block, refNumbers }: BlockProps) {
     }
 
     case "image":
-      return <ImageFigure photo={block.photo} alt={block.alt} caption={block.caption} />;
+      return (
+        <ImageFigure
+          photo={block.photo}
+          media={block.media}
+          alt={block.alt}
+          caption={block.caption}
+        />
+      );
 
     case "diagram":
       return <DiagramPlate diagramId={block.diagramId} caption={block.caption} />;
@@ -162,7 +219,7 @@ export function BlockRenderer({ block, refNumbers }: BlockProps) {
                   {String(index + 1).padStart(2, "0")}
                 </span>
                 <span className="text-[15px] leading-[1.72] text-ivory/90">
-                  <InlineText text={item} refNumbers={refNumbers} />
+                  <InlineText text={item} refNumbers={refNumbers} articleSlugs={articleSlugs} />
                 </span>
               </li>
             ))}
@@ -205,7 +262,7 @@ export function BlockRenderer({ block, refNumbers }: BlockProps) {
             )}
             {block.note && (
               <p className="mt-4 border-t border-ink/15 pt-3 text-[12.5px] leading-relaxed text-muted">
-                <InlineText text={block.note} refNumbers={refNumbers} />
+                <InlineText text={block.note} refNumbers={refNumbers} articleSlugs={articleSlugs} />
               </p>
             )}
           </div>
@@ -221,7 +278,7 @@ export function BlockRenderer({ block, refNumbers }: BlockProps) {
                 Tabel
               </span>
               <span className="text-[13px] font-medium text-ink">
-                <InlineText text={block.caption} refNumbers={refNumbers} />
+                <InlineText text={block.caption} refNumbers={refNumbers} articleSlugs={articleSlugs} />
               </span>
             </figcaption>
           )}
@@ -240,7 +297,7 @@ export function BlockRenderer({ block, refNumbers }: BlockProps) {
                       scope="col"
                       className="px-4 py-3 align-bottom font-mono text-[10px] uppercase tracking-[0.14em] text-ink"
                     >
-                      <InlineText text={column} refNumbers={refNumbers} />
+                      <InlineText text={column} refNumbers={refNumbers} articleSlugs={articleSlugs} />
                     </th>
                   ))}
                 </tr>
@@ -258,14 +315,14 @@ export function BlockRenderer({ block, refNumbers }: BlockProps) {
                           scope="row"
                           className="px-4 py-3 align-top text-[13.5px] font-medium leading-relaxed text-ink"
                         >
-                          <InlineText text={cell} refNumbers={refNumbers} />
+                          <InlineText text={cell} refNumbers={refNumbers} articleSlugs={articleSlugs} />
                         </th>
                       ) : (
                         <td
                           key={cellIndex}
                           className="px-4 py-3 align-top text-[13.5px] leading-relaxed text-ink/80"
                         >
-                          <InlineText text={cell} refNumbers={refNumbers} />
+                          <InlineText text={cell} refNumbers={refNumbers} articleSlugs={articleSlugs} />
                         </td>
                       ),
                     )}
@@ -276,7 +333,7 @@ export function BlockRenderer({ block, refNumbers }: BlockProps) {
           </div>
           {block.note && (
             <p className="mt-2.5 font-mono text-[10px] uppercase leading-relaxed tracking-[0.1em] text-muted">
-              <InlineText text={block.note} refNumbers={refNumbers} />
+              <InlineText text={block.note} refNumbers={refNumbers} articleSlugs={articleSlugs} />
             </p>
           )}
         </figure>
@@ -300,7 +357,7 @@ export function BlockRenderer({ block, refNumbers }: BlockProps) {
                   {item.title}
                 </h5>
                 <p className="mt-1.5 text-[14.5px] leading-[1.75] text-ink/80">
-                  <InlineText text={item.text} refNumbers={refNumbers} />
+                  <InlineText text={item.text} refNumbers={refNumbers} articleSlugs={articleSlugs} />
                 </p>
               </li>
             ))}
@@ -325,7 +382,7 @@ export function BlockRenderer({ block, refNumbers }: BlockProps) {
               {block.title}
             </h4>
             <p className="mt-3 text-[15.5px] leading-[1.8] text-ink/85">
-              <InlineText text={block.analogy} refNumbers={refNumbers} />
+              <InlineText text={block.analogy} refNumbers={refNumbers} articleSlugs={articleSlugs} />
             </p>
             <div className="mt-5 grid grid-cols-1 gap-5 border-t border-ink/15 pt-4 sm:grid-cols-2 sm:gap-8">
               <div>
@@ -333,7 +390,7 @@ export function BlockRenderer({ block, refNumbers }: BlockProps) {
                   Pemetaan
                 </p>
                 <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink/80">
-                  <InlineText text={block.mapping} refNumbers={refNumbers} />
+                  <InlineText text={block.mapping} refNumbers={refNumbers} articleSlugs={articleSlugs} />
                 </p>
               </div>
               <div className="border-l-2 border-red pl-4">
@@ -341,7 +398,7 @@ export function BlockRenderer({ block, refNumbers }: BlockProps) {
                   Batas analogi
                 </p>
                 <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink/80">
-                  <InlineText text={block.limit} refNumbers={refNumbers} />
+                  <InlineText text={block.limit} refNumbers={refNumbers} articleSlugs={articleSlugs} />
                 </p>
               </div>
             </div>
@@ -364,7 +421,7 @@ export function BlockRenderer({ block, refNumbers }: BlockProps) {
               {block.title}
             </h4>
             <p className="mt-3 text-[15px] leading-[1.8] text-ink/85">
-              <InlineText text={block.text} refNumbers={refNumbers} />
+              <InlineText text={block.text} refNumbers={refNumbers} articleSlugs={articleSlugs} />
             </p>
             {block.points && block.points.length > 0 && (
               <ul className="mt-4 space-y-2 border-t border-ink/15 pt-4">
@@ -372,7 +429,7 @@ export function BlockRenderer({ block, refNumbers }: BlockProps) {
                   <li key={index} className="flex gap-3 text-[14px] leading-relaxed text-ink/80">
                     <span aria-hidden className="mt-[0.6em] h-1 w-1 shrink-0 bg-red" />
                     <span>
-                      <InlineText text={point} refNumbers={refNumbers} />
+                      <InlineText text={point} refNumbers={refNumbers} articleSlugs={articleSlugs} />
                     </span>
                   </li>
                 ))}
@@ -405,7 +462,7 @@ export function BlockRenderer({ block, refNumbers }: BlockProps) {
     }
 
     case "note":
-      return <NoteBlock block={block} refNumbers={refNumbers} />;
+      return <NoteBlock block={block} refNumbers={refNumbers} articleSlugs={articleSlugs} />;
 
     case "glossary":
       return (
@@ -424,7 +481,7 @@ export function BlockRenderer({ block, refNumbers }: BlockProps) {
                   {item.term}
                 </dt>
                 <dd className="text-[14px] leading-[1.7] text-ink/80">
-                  <InlineText text={item.definition} refNumbers={refNumbers} />
+                  <InlineText text={item.definition} refNumbers={refNumbers} articleSlugs={articleSlugs} />
                 </dd>
               </div>
             ))}
@@ -433,7 +490,7 @@ export function BlockRenderer({ block, refNumbers }: BlockProps) {
       );
 
     case "relatedArticle": {
-      const target = getKnowledgeArticleBySlug(block.slug);
+      const target = articleLookup?.[block.slug];
       if (!target) return null;
       return (
         <Link

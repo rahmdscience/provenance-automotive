@@ -187,6 +187,47 @@ export function ArticleHeader({ article, category, hero, readingMinutes }: Artic
                     </div>
                   </figcaption>
                 </figure>
+              ) : hero?.kind === "media" ? (
+                <figure className="relative">
+                  <div className="border border-ink/25 bg-ivory p-2 sm:p-3">
+                    <div className="relative">
+                      <div
+                        className="relative overflow-hidden bg-sand/25"
+                        style={{ aspectRatio: `${hero.width} / ${hero.height}` }}
+                      >
+                        <Image
+                          src={hero.src}
+                          alt={hero.alt}
+                          fill
+                          priority
+                          sizes="(max-width: 1024px) 100vw, 40vw"
+                          className="object-cover"
+                        />
+                      </div>
+                      <span
+                        aria-hidden
+                        className="crop-marks pointer-events-none absolute inset-0 z-10 text-ivory"
+                      />
+                      <span className="pointer-events-none absolute left-3 top-3 z-10 bg-paper/95 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-ink">
+                        {article.id} · {category.code}
+                      </span>
+                    </div>
+                  </div>
+
+                  <figcaption className="relative z-20 mx-3 -mt-px border border-ink/20 bg-paper px-4 py-4 sm:mx-5 sm:-mt-10 sm:px-5">
+                    <p className="font-mono text-[9.5px] uppercase tracking-[0.2em] text-muted">
+                      Visual Utama · Media Editorial
+                    </p>
+                    <p className="mt-1.5 text-[13.5px] leading-snug text-ink">
+                      {hero.caption || hero.alt}
+                    </p>
+                    {hero.credit && (
+                      <p className="mt-3 border-t border-ink/15 pt-3 font-mono text-[9.5px] uppercase tracking-[0.14em] text-muted">
+                        {hero.credit}
+                      </p>
+                    )}
+                  </figcaption>
+                </figure>
               ) : hero?.kind === "diagram" ? (
                 <DiagramPlate diagramId={hero.diagram.id} caption={hero.caption} />
               ) : (

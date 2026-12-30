@@ -12,6 +12,7 @@ import { KnowledgeBrowser } from "@/components/knowledge/KnowledgeBrowser";
 import { KnowledgeMasthead } from "@/components/knowledge/KnowledgeMasthead";
 import { VehicleKnowledgeLinks } from "@/components/knowledge/VehicleKnowledgeLinks";
 import { siteUrl } from "@/data/site";
+import { resolveArticleHero, toKnowledgeCard } from "@/data/under-the-hood";
 import {
   getFeaturedKnowledgeArticle,
   getKnowledgeArticles,
@@ -19,16 +20,18 @@ import {
   getKnowledgeSearchItems,
   getKnowledgeStats,
   getLatestKnowledgeArticles,
-  resolveArticleHero,
-  toKnowledgeCard,
-} from "@/data/under-the-hood";
+} from "@/lib/cms/archive";
+
+// Archive content is loaded from the CMS at request time so publishing and
+// scheduled releases appear without a rebuild.
+export const instant = false;
 
 const title = "Under the Hood — Arsip Pengetahuan Otomotif";
 const description =
   "UNDER THE HOOD adalah ruang pengetahuan PROVENANCE: penjelasan rekayasa, aerodinamika, sejarah, dan budaya otomotif langkah demi langkah — lengkap dengan rujukan yang bisa ditelusuri dan diagram edukasi yang jujur.";
 
-export function generateMetadata(): Metadata {
-  const featured = getFeaturedKnowledgeArticle();
+export async function generateMetadata(): Promise<Metadata> {
+  const featured = await getFeaturedKnowledgeArticle();
   const hero = featured ? resolveArticleHero(featured) : null;
   const images =
     hero?.kind === "photo"
@@ -40,7 +43,16 @@ export function generateMetadata(): Metadata {
             alt: hero.alt,
           },
         ]
-      : undefined;
+      : hero?.kind === "media"
+        ? [
+            {
+              url: hero.src,
+              width: hero.width,
+              height: hero.height,
+              alt: hero.alt,
+            },
+          ]
+        : undefined;
 
   return {
     title,
@@ -62,12 +74,13 @@ export function generateMetadata(): Metadata {
   };
 }
 
-export default function UnderTheHoodPage() {
-  const stats = getKnowledgeStats();
-  const featured = getFeaturedKnowledgeArticle();
-  const latest = getLatestKnowledgeArticles(4, featured?.slug);
-  const summaries = getKnowledgeCategorySummaries();
-  const searchItems = getKnowledgeSearchItems();
+export default async function UnderTheHoodPage() {
+  const stats = await getKnowledgeStats();
+  const featured = await getFeaturedKnowledgeArticle();
+  const latest = await getLatestKnowledgeArticles(4, featured?.slug);
+  const summaries = await getKnowledgeCategorySummaries();
+  const searchItems = await getKnowledgeSearchItems();
+  const allArticles = await getKnowledgeArticles();
   const browserCategories = summaries.map(({ category }) => ({
     slug: category.slug,
     id: category.id,
@@ -87,7 +100,7 @@ export default function UnderTheHoodPage() {
     mainEntity: {
       "@type": "ItemList",
       numberOfItems: searchItems.length,
-      itemListElement: getKnowledgeArticles().map((article, index) => ({
+      itemListElement: allArticles.map((article, index) => ({
         "@type": "ListItem",
         position: index + 1,
         url: `${siteUrl}/under-the-hood/${article.slug}`,
@@ -102,7 +115,9 @@ export default function UnderTheHoodPage() {
 
       <KnowledgeMasthead />
 
-      {featured && <FeaturedArticle article={featured} />}
+      {featured && (
+        <FeaturedArticle article={featured} categories={summaries.map((entry) => entry.category)} />
+      )}
 
       {/* Category directory */}
       <section id="kategori" className="scroll-mt-[100px] border-b border-ink/15 bg-ivory">
@@ -155,7 +170,7 @@ export default function UnderTheHoodPage() {
             {latest.map((article, index) => (
               <Reveal key={article.slug} delay={index * 0.06}>
                 <ArticleCard
-                  card={toKnowledgeCard(article)}
+                  card={toKnowledgeCard(article, summaries.map((entry) => entry.category))}
                   sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 25vw"
                 />
               </Reveal>

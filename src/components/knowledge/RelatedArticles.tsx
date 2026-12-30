@@ -1,15 +1,13 @@
 import { Reveal } from "@/components/motion/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import {
-  getRelatedKnowledgeArticles,
-  toKnowledgeCard,
-  type KnowledgeArticle,
-} from "@/data/under-the-hood";
+import { getRelatedKnowledgeArticles, loadKnowledgeArchive } from "@/lib/cms/archive";
+import { toKnowledgeCard, type KnowledgeArticle } from "@/data/under-the-hood";
 import { ArticleCard } from "./ArticleCard";
 
 /** Related knowledge files shown at the end of an article. */
-export function RelatedArticles({ article }: { article: KnowledgeArticle }) {
-  const related = getRelatedKnowledgeArticles(article, 3);
+export async function RelatedArticles({ article }: { article: KnowledgeArticle }) {
+  const related = await getRelatedKnowledgeArticles(article, 3);
+  const { categories } = await loadKnowledgeArchive();
   if (related.length === 0) return null;
 
   return (
@@ -27,7 +25,7 @@ export function RelatedArticles({ article }: { article: KnowledgeArticle }) {
         {related.map((item, index) => (
           <Reveal key={item.slug} delay={index * 0.06}>
             <ArticleCard
-              card={toKnowledgeCard(item)}
+              card={toKnowledgeCard(item, categories)}
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             />
           </Reveal>

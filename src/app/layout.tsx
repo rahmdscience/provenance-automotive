@@ -2,8 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, IBM_Plex_Mono, Noto_Sans_JP, Oswald } from "next/font/google";
 import "katex/dist/katex.min.css";
 import "./globals.css";
-import { SiteFooter } from "@/components/site/SiteFooter";
-import { SiteNavbar } from "@/components/site/SiteNavbar";
+import { SiteChrome } from "@/components/site/SiteChrome";
 import { creator } from "@/data/creator";
 import { siteUrl } from "@/data/site";
 
@@ -102,26 +101,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`${oswald.variable} ${inter.variable} ${plexMono.variable} ${notoSansJp.variable} antialiased`}
     >
       <body className="flex min-h-dvh flex-col bg-paper text-ink">
-        <a
-          href="#konten"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:bg-ink focus:px-4 focus:py-3 focus:font-mono focus:text-xs focus:tracking-[0.16em] focus:text-ivory focus:uppercase"
-        >
-          Langsung ke konten
-        </a>
-        <SiteNavbar />
-        <main id="konten" className="flex-1">
-          {children}
-        </main>
-        <SiteFooter />
-
-        {/* Watermark tepi kiri: tanda pembuat arsip (desktop lebar) */}
-        <p
-          aria-hidden="true"
-          title={`${creator.name} — ${creator.role}`}
-          className="text-vertical pointer-events-none fixed left-1.5 top-1/2 z-30 hidden -translate-y-1/2 select-none whitespace-nowrap font-mono text-[8.5px] uppercase tracking-[0.42em] text-ink/35 mix-blend-multiply xl:block"
-        >
-          {creator.name} · Pembuat &amp; Kurator · Provenance 2026
-        </p>
+        <SiteChrome>{children}</SiteChrome>
       </body>
     </html>
   );

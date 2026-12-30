@@ -3,15 +3,15 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import {
   getKnowledgeArticleNeighbours,
   getKnowledgeCategorySummaries,
-} from "@/data/under-the-hood";
+} from "@/lib/cms/archive";
 import { computeReadingMinutes } from "@/data/under-the-hood/format";
 
 /** Bottom pager: back to index plus previous/next article in archive order. */
-export function ArticlePager({ slug }: { slug: string }) {
-  const neighbours = getKnowledgeArticleNeighbours(slug);
+export async function ArticlePager({ slug }: { slug: string }) {
+  const neighbours = await getKnowledgeArticleNeighbours(slug);
   if (!neighbours) return null;
   const { prev, next } = neighbours;
-  const categories = getKnowledgeCategorySummaries();
+  const categories = await getKnowledgeCategorySummaries();
 
   const metaFor = (article: typeof prev) => {
     const category = categories.find((entry) => entry.category.id === article.category)?.category;

@@ -3,7 +3,9 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { CategoryIndex } from "@/components/knowledge/CategoryIndex";
 import { KnowledgeBreadcrumbs } from "@/components/knowledge/KnowledgeBreadcrumbs";
-import { getKnowledgeStats } from "@/data/under-the-hood";
+import { getKnowledgeStats } from "@/lib/cms/archive";
+
+export const instant = false;
 
 export const metadata: Metadata = {
   title: "Kategori Under the Hood — Indeks Kategori",
@@ -12,8 +14,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/under-the-hood/category" },
 };
 
-export default function UnderTheHoodCategoryDirectoryPage() {
-  const stats = getKnowledgeStats();
+export default async function UnderTheHoodCategoryDirectoryPage() {
+  const stats = await getKnowledgeStats();
 
   return (
     <section className="border-b border-ink/15">

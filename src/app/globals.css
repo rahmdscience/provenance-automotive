@@ -867,3 +867,109 @@ body[data-scroll-locked="true"] {
     word-break: break-all;
   }
 }
+
+/* ---------- Editorial Desk (admin CMS) ---------- */
+.admin-input {
+  width: 100%;
+  border: 1px solid rgba(41, 43, 41, 0.28);
+  background: #f8f3e8;
+  padding: 0.55rem 0.7rem;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--color-ink);
+}
+.admin-input:focus {
+  outline: 2px solid var(--color-red);
+  outline-offset: 1px;
+  background: #fffdf6;
+}
+.admin-input::placeholder {
+  color: rgba(118, 108, 93, 0.65);
+}
+textarea.admin-input {
+  min-height: 5.5rem;
+  resize: vertical;
+}
+select.admin-input {
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--color-ink) 50%),
+    linear-gradient(135deg, var(--color-ink) 50%, transparent 50%);
+  background-position: calc(100% - 15px) 55%, calc(100% - 10px) 55%;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  padding-right: 1.8rem;
+}
+.admin-label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+.admin-card {
+  border: 1px solid rgba(41, 43, 41, 0.2);
+  background: var(--color-ivory);
+}
+.admin-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  border: 1px solid var(--color-ink);
+  background: transparent;
+  padding: 0.5rem 0.9rem;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-ink);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.admin-btn:hover {
+  background: var(--color-ink);
+  color: var(--color-ivory);
+}
+.admin-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.admin-btn-primary {
+  background: var(--color-ink);
+  color: var(--color-ivory);
+}
+.admin-btn-primary:hover {
+  background: var(--color-red);
+  border-color: var(--color-red);
+  color: var(--color-ivory);
+}
+.admin-btn-red {
+  background: var(--color-red);
+  border-color: var(--color-red);
+  color: var(--color-ivory);
+}
+.admin-btn-red:hover {
+  background: #8a2e26;
+  border-color: #8a2e26;
+}
+.admin-btn-danger {
+  border-color: rgba(166, 59, 50, 0.55);
+  color: var(--color-red);
+}
+.admin-btn-danger:hover {
+  background: var(--color-red);
+  color: var(--color-ivory);
+}
+.admin-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 1px solid rgba(41, 43, 41, 0.25);
+  padding: 0.2rem 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}

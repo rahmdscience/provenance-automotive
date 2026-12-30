@@ -10,13 +10,8 @@ import { BackToTop, ReadingProgress } from "@/components/knowledge/ReadingTools"
 import { RelatedArticles } from "@/components/knowledge/RelatedArticles";
 import { RelatedVehiclesForArticle } from "@/components/knowledge/RelatedVehiclesForArticle";
 import { siteUrl } from "@/data/site";
-import {
-  getKnowledgeArticleBySlug,
-  getKnowledgeArticles,
-  knowledgeCategories,
-  resolveArticleHero,
-  toKnowledgeCard,
-} from "@/data/under-the-hood";
+import { resolveArticleHero, toKnowledgeCard, type KnowledgeArticle } from "@/data/under-the-hood";
+import { loadKnowledgeArchive } from "@/lib/cms/archive";
 import {
   computeReadingMinutes,
   formatArticleDate,
@@ -32,11 +27,7 @@ interface ArticlePageProps {
 // block during client navigation instead of sharing an App Shell across links.
 export const instant = false;
 
-export function generateStaticParams() {
-  return getKnowledgeArticles().map((article) => ({ slug: article.slug }));
-}
-
-function buildToc(article: NonNullable<ReturnType<typeof getKnowledgeArticleBySlug>>): ArticleTocItem[] {
+function buildToc(article: KnowledgeArticle): ArticleTocItem[] {
   const items: ArticleTocItem[] = article.sections.map((section, index) => {
     const parts = section.kicker.split("/");
     const label = parts.length > 1 ? parts.slice(1).join("/").trim() : section.kicker.trim();
@@ -62,10 +53,11 @@ function buildToc(article: NonNullable<ReturnType<typeof getKnowledgeArticleBySl
 
 export async function generateMetadata({ params }: ArticlePageProps): Promise<Metadata> {
   const { slug } = await params;
-  const article = getKnowledgeArticleBySlug(slug);
+  const { articles, categories } = await loadKnowledgeArchive();
+  const article = articles.find((entry) => entry.slug === slug);
   if (!article) return {};
 
-  const card = toKnowledgeCard(article);
+  const card = toKnowledgeCard(article, categories);
   const hero = resolveArticleHero(article);
   const images =
     hero?.kind === "photo"
@@ -77,7 +69,16 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
             alt: card.title,
           },
         ]
-      : undefined;
+      : hero?.kind === "media"
+        ? [
+            {
+              url: hero.src,
+              width: hero.width,
+              height: hero.height,
+              alt: hero.alt || card.title,
+            },
+          ]
+        : undefined;
   const title = card.title;
 
   return {
@@ -111,12 +112,16 @@ export async function generateMetadata({ params }: ArticlePageProps): Promise<Me
 
 export default async function KnowledgeArticlePage({ params }: ArticlePageProps) {
   const { slug } = await params;
-  const article = getKnowledgeArticleBySlug(slug);
+  const { articles, categories: archiveCategories } = await loadKnowledgeArchive();
+  const article = articles.find((entry) => entry.slug === slug);
   if (!article) notFound();
 
   const category =
-    knowledgeCategories.find((entry) => entry.id === article.category) ?? knowledgeCategories[0];
-  const card = toKnowledgeCard(article);
+    archiveCategories.find((entry) => entry.id === article.category) ?? archiveCategories[0];
+  const card = toKnowledgeCard(article, archiveCategories);
+  const articleLookup = Object.fromEntries(
+    articles.map((entry) => [entry.slug, { id: entry.id, slug: entry.slug, title: entry.title }]),
+  );
   const hero = resolveArticleHero(article);
   const readingMinutes = computeReadingMinutes(article);
   const toc = buildToc(article);
@@ -159,7 +164,17 @@ export default async function KnowledgeArticlePage({ params }: ArticlePageProps)
             caption: hero.caption,
           },
         }
-      : {}),
+      : hero?.kind === "media"
+        ? {
+            image: {
+              "@type": "ImageObject",
+              url: `${siteUrl}${hero.src}`,
+              width: hero.width,
+              height: hero.height,
+              caption: hero.caption,
+            },
+          }
+        : {}),
   };
 
   return (
@@ -185,7 +200,7 @@ export default async function KnowledgeArticlePage({ params }: ArticlePageProps)
 
           <div className="lg:col-span-9">
             <div className="knowledge-article max-w-[58rem]">
-              <ArticleBody article={article} />
+              <ArticleBody article={article} articleLookup={articleLookup} />
               <ArticleTopics article={article} />
             </div>
           </div>

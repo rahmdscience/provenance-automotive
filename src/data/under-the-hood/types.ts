@@ -13,7 +13,16 @@ export type Difficulty = "Beginner" | "Intermediate" | "Advanced";
 
 export type ContentType = "Engineering File" | "Field Guide" | "History File" | "Culture Note";
 
-export type ArticleStatus = "draft" | "published";
+export type ArticleStatus = "draft" | "scheduled" | "published";
+
+/** A CMS media asset embedded into a hero or image block at insertion time. */
+export interface ArticleMediaRef {
+  id: string;
+  src: string;
+  width: number;
+  height: number;
+  credit?: string;
+}
 
 export type ReferenceType =
   | "Book"
@@ -43,7 +52,17 @@ export type ArticlePhotoRef =
 
 export type ArticleHero =
   | { kind: "photo"; vehicleSlug: string; photo: "hero" | { gallery: number }; alt?: string; caption?: string }
-  | { kind: "diagram"; diagramId: DiagramId; caption?: string };
+  | { kind: "diagram"; diagramId: DiagramId; caption?: string }
+  | {
+      kind: "media";
+      mediaId: string;
+      src: string;
+      width: number;
+      height: number;
+      alt: string;
+      caption?: string;
+      credit?: string;
+    };
 
 export interface ParagraphBlock {
   type: "paragraph";
@@ -64,7 +83,10 @@ export interface ListBlock {
 
 export interface ImageBlock {
   type: "image";
-  photo: ArticlePhotoRef;
+  /** Archive photo reference (baseline articles). Exactly one of photo/media is used. */
+  photo?: ArticlePhotoRef;
+  /** Uploaded CMS media asset with its dimensions and URL snapshotted at insertion. */
+  media?: ArticleMediaRef;
   alt: string;
   caption?: string;
 }
@@ -193,6 +215,8 @@ export interface KnowledgeArticle {
   difficulty: Difficulty;
   contentType: ContentType;
   status: ArticleStatus;
+  /** ISO timestamp for `scheduled` articles (e.g. 2026-12-31T09:00:00+07:00). */
+  scheduledAt?: string;
   featured?: boolean;
   /** Editorial order inside the archive (lower = earlier). */
   order: number;

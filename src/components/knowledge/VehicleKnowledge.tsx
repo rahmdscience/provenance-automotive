@@ -2,7 +2,8 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Reveal } from "@/components/motion/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { getArticlesForVehicle, toKnowledgeCard } from "@/data/under-the-hood";
+import { getArticlesForVehicle, loadKnowledgeArchive } from "@/lib/cms/archive";
+import { toKnowledgeCard } from "@/data/under-the-hood";
 import type { Vehicle } from "@/data/vehicles";
 import { ArticleCard } from "./ArticleCard";
 
@@ -11,8 +12,9 @@ import { ArticleCard } from "./ArticleCard";
  * from the same map the article pages use, so every back-link is guaranteed
  * to correspond to a link on the article side. Hidden when empty.
  */
-export function VehicleKnowledge({ vehicle }: { vehicle: Vehicle }) {
-  const entries = getArticlesForVehicle(vehicle.slug);
+export async function VehicleKnowledge({ vehicle }: { vehicle: Vehicle }) {
+  const entries = await getArticlesForVehicle(vehicle.slug);
+  const { categories } = await loadKnowledgeArchive();
   if (entries.length === 0) return null;
 
   return (
@@ -45,7 +47,7 @@ export function VehicleKnowledge({ vehicle }: { vehicle: Vehicle }) {
           {entries.map(({ article, reason }, index) => (
             <Reveal key={article.slug} delay={index * 0.06}>
               <ArticleCard
-                card={toKnowledgeCard(article)}
+                card={toKnowledgeCard(article, categories)}
                 footerNote={reason}
                 sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
               />

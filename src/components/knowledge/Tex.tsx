@@ -1,7 +1,7 @@
 import katex from "katex";
 
 interface TexProps {
-  /** LaTeX source. Authored locally in trusted article data — never user input. */
+  /** LaTeX source from trusted article data (static archive or CMS admin) — rendered with trust disabled. */
   tex: string;
   display?: boolean;
   className?: string;

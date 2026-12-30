@@ -3,7 +3,7 @@ import { siteUrl } from "@/data/site";
 import {
   getKnowledgeArticles,
   getKnowledgeCategorySummaries,
-} from "@/data/under-the-hood";
+} from "@/lib/cms/archive";
 import { isValidIsoDate } from "@/data/under-the-hood/format";
 import { vehicles } from "@/data/vehicles";
 
@@ -11,9 +11,9 @@ function toLastModified(iso?: string): Date {
   return iso && isValidIsoDate(iso) ? new Date(`${iso}T00:00:00Z`) : new Date();
 }
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
-  const articles = getKnowledgeArticles();
+  const articles = await getKnowledgeArticles();
   const latestKnowledgeDate = articles
     .map((article) => article.updatedAt ?? article.publishedAt ?? "")
     .filter(Boolean)
@@ -54,7 +54,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.8,
   }));
 
-  const categoryRoutes: MetadataRoute.Sitemap = getKnowledgeCategorySummaries().map(
+  const categoryRoutes: MetadataRoute.Sitemap = (await getKnowledgeCategorySummaries()).map(
     ({ category, articles: categoryArticles }) => {
       const latest = categoryArticles
         .map((article) => article.updatedAt ?? article.publishedAt ?? "")

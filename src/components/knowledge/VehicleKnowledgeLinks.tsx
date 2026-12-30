@@ -1,14 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { getVehiclesWithKnowledge } from "@/data/under-the-hood";
+import { getVehiclesWithKnowledge } from "@/lib/cms/archive";
 
 /**
  * Index-page bridge between knowledge files and the vehicle archive. Links
  * jump straight to the RELATED KNOWLEDGE section on each vehicle sheet.
  */
-export function VehicleKnowledgeLinks() {
-  const items = getVehiclesWithKnowledge();
+export async function VehicleKnowledgeLinks() {
+  const items = await getVehiclesWithKnowledge();
   if (items.length === 0) return null;
 
   return (
