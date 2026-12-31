@@ -23,7 +23,7 @@ Tanpa binding Cloudflare, CMS menyimpan data ke folder lokal `.cms/` (gitignored
    npm run hash:admin -- "kata-sandi-panjang-anda"
    ```
 
-   Perintah ini mencetak `ADMIN_PASSWORD_HASH` dan `AUTH_SECRET`. Format hash memakai pemisah titik dua (`pbkdf2:sha256:210000:<salt>:<hash>`) agar pemuat `.env` tidak mengekspansi tanda `$`.
+   Perintah ini mencetak `ADMIN_PASSWORD_HASH` dan `AUTH_SECRET`. Format hash memakai pemisah titik dua (`pbkdf2:sha256:100000:<salt>:<hash>`) agar pemuat `.env` tidak mengekspansi tanda `$`. Jumlah iterasi 100.000 dipilih karena WebCrypto Cloudflare Workers membatasi PBKDF2 maksimal 100.000 iterasi; hash lama dengan iterasi lebih tinggi perlu dibuat ulang lewat skrip ini.
 
 2. Salin `.env.example` menjadi `.env.local` (untuk `next dev`/`next start`; `.dev.vars` untuk `wrangler` preview), lalu isi `ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH`, dan `AUTH_SECRET` (minimal 24 karakter). Variabel opsional `CMS_LOCAL_DIR` mengganti lokasi `.cms/`.
 3. Jalankan aplikasi, buka `/admin/login`, dan masuk dengan akun tersebut. Sesi disimpan pada cookie HMAC `provenance_admin` (httpOnly, SameSite lax, Secure di luar localhost, berlaku 12 jam). Login dibatasi 8 percobaan gagal per 10 menit per email+IP (in-memory, best-effort per instance).
@@ -73,7 +73,7 @@ Meja Editorial adalah CMS internal untuk UNDER THE HOOD. Semua rute `/admin/*` (
 
 ### Keamanan
 
-- Autentikasi memakai satu akun (`ADMIN_EMAIL`) dengan verifikasi PBKDF2-SHA256 210.000 iterasi dan perbandingan waktu-konstan. Kata sandi asli tidak pernah disimpan; hanya hash di `ADMIN_PASSWORD_HASH`.
+- Autentikasi memakai satu akun (`ADMIN_EMAIL`) dengan verifikasi PBKDF2-SHA256 100.000 iterasi dan perbandingan waktu-konstan. Kata sandi asli tidak pernah disimpan; hanya hash di `ADMIN_PASSWORD_HASH`.
 - Sesi berupa cookie `provenance_admin` bertanda tangan HMAC-SHA256 (`AUTH_SECRET` minimal 24 karakter), httpOnly, SameSite lax, Secure di luar localhost, berlaku 12 jam. `src/lib/cms/session-token.ts` dipakai bersama oleh server action, route handler, dan `src/proxy.ts`.
 - Percobaan login gagal dibatasi 8 kali per 10 menit per email+IP. Throttle bersifat in-memory dan best-effort per instance Worker; gunakan kata sandi panjang dan `AUTH_SECRET` acak untuk produksi.
 - Konten artikel dirender dari data bertipe tanpa `dangerouslySetInnerHTML` liar; satu-satunya pengecualian adalah keluaran KaTeX server dengan `trust: false` untuk rumus LaTeX dari data editorial.

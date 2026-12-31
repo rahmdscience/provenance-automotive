@@ -15,7 +15,8 @@ if (password.length < 12) {
   process.exit(1);
 }
 
-const ITERATIONS = 210_000;
+// Cloudflare Workers WebCrypto supports at most 100,000 PBKDF2 iterations.
+const ITERATIONS = 100_000;
 
 function base64url(bytes) {
   return Buffer.from(bytes).toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");

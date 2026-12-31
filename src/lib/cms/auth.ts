@@ -15,7 +15,9 @@ import {
 export { ADMIN_COOKIE };
 export type { AdminSession };
 
-const PBKDF2_ITERATIONS = 210_000;
+// Cloudflare Workers WebCrypto caps PBKDF2 at 100,000 iterations; anything
+// higher throws inside deriveBits, which used to make production logins fail.
+const PBKDF2_ITERATIONS = 100_000;
 
 /* ------------------------------ Encoding utils ----------------------------- */
 
