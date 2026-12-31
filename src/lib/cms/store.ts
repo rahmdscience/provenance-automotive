@@ -3,8 +3,9 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 /**
  * Storage layer for the PROVENANCE Editorial Desk.
  *
- * - On Cloudflare Workers: D1 (`CMS_DB`) holds JSON documents; R2
- *   (`CMS_MEDIA`) holds uploaded media bytes.
+ * - On Cloudflare Workers: D1 (`CMS_DB`) holds JSON documents and a Workers
+ *   KV namespace (`CMS_MEDIA`) holds uploaded media bytes. KV is used instead
+ *   of R2 so the CMS works on the free plan without enabling R2 billing.
  * - In local Node development / `next start`: JSON documents and media bytes
  *   live under `<project>/.cms/` (gitignored), so the CMS works without any
  *   Cloudflare account.
@@ -45,24 +46,15 @@ interface D1Database {
   prepare(sql: string): D1PreparedStatement;
 }
 
-interface R2ObjectBody {
-  arrayBuffer(): Promise<ArrayBuffer>;
-  httpMetadata?: { contentType?: string };
-}
-
-interface R2Bucket {
-  put(
-    key: string,
-    value: ArrayBuffer | ArrayBufferView,
-    options?: { httpMetadata?: { contentType?: string } },
-  ): Promise<unknown>;
-  get(key: string): Promise<R2ObjectBody | null>;
+interface CmsKvNamespace {
+  put(key: string, value: ArrayBuffer | ArrayBufferView): Promise<void>;
+  get(key: string, options: { type: "arrayBuffer" }): Promise<ArrayBuffer | null>;
   delete(key: string): Promise<void>;
 }
 
 interface CmsBindings {
   CMS_DB?: D1Database;
-  CMS_MEDIA?: R2Bucket;
+  CMS_MEDIA?: CmsKvNamespace;
   ADMIN_EMAIL?: string;
   ADMIN_PASSWORD_HASH?: string;
   AUTH_SECRET?: string;
@@ -87,7 +79,7 @@ export function getCmsConfig(name: "ADMIN_EMAIL" | "ADMIN_PASSWORD_HASH" | "AUTH
 }
 
 /* -------------------------------------------------------------------------- */
-/* Cloudflare D1 + R2 backend                                                 */
+/* Cloudflare D1 + KV backend                                                 */
 /* -------------------------------------------------------------------------- */
 
 const SCHEMA_STATEMENTS = [
@@ -323,19 +315,15 @@ export async function deleteDocument(kind: string, id: string): Promise<void> {
 
 /* ------------------------------- Media bytes ------------------------------ */
 
-export async function putMediaBytes(
-  key: string,
-  bytes: ArrayBuffer,
-  contentType: string,
-): Promise<void> {
+export async function putMediaBytes(key: string, bytes: ArrayBuffer): Promise<void> {
   const bindings = getBindings();
   if (bindings) {
     if (!bindings.CMS_MEDIA) {
       throw new Error(
-        "Binding CMS_MEDIA (Cloudflare R2) tidak ditemukan di lingkungan Worker. Periksa wrangler.jsonc.",
+        "Binding CMS_MEDIA (Cloudflare KV) tidak ditemukan di lingkungan Worker. Periksa wrangler.jsonc.",
       );
     }
-    await bindings.CMS_MEDIA.put(key, bytes, { httpMetadata: { contentType } });
+    await bindings.CMS_MEDIA.put(key, bytes);
     return;
   }
   const fs = await import("node:fs/promises");
@@ -345,15 +333,12 @@ export async function putMediaBytes(
   await fs.writeFile(path.join(dir, key), new Uint8Array(bytes));
 }
 
-export async function getMediaBytes(
-  key: string,
-): Promise<{ bytes: ArrayBuffer; contentType?: string } | null> {
+export async function getMediaBytes(key: string): Promise<{ bytes: ArrayBuffer } | null> {
   const bindings = getBindings();
   if (bindings) {
     if (!bindings.CMS_MEDIA) return null;
-    const object = await bindings.CMS_MEDIA.get(key);
-    if (!object) return null;
-    return { bytes: await object.arrayBuffer(), contentType: object.httpMetadata?.contentType };
+    const bytes = await bindings.CMS_MEDIA.get(key, { type: "arrayBuffer" });
+    return bytes ? { bytes } : null;
   }
   const fs = await import("node:fs/promises");
   const path = await import("node:path");

@@ -16,7 +16,7 @@ export default async function AdminMediaPage() {
         </h1>
         <p className="mt-2 max-w-2xl text-[13.5px] leading-relaxed text-ink/70">
           Simpan dan kelola gambar editorial untuk hero serta blok gambar artikel UNDER THE HOOD.
-          Berkas disimpan di R2 pada produksi dan di <code className="font-mono text-[11px]">.cms/media</code>{" "}
+          Berkas disimpan di Cloudflare KV pada produksi dan di <code className="font-mono text-[11px]">.cms/media</code>{" "}
           saat pengembangan lokal.
         </p>
       </div>

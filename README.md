@@ -43,11 +43,11 @@ Untuk mencoba di runtime Workers secara lokal: `npm run preview`. Untuk deploy d
 
 ### Sumber daya Cloudflare untuk CMS
 
-`wrangler.jsonc` sudah mendefinisikan binding D1 `CMS_DB` dan R2 `CMS_MEDIA`, tetapi `database_id` masih placeholder. Sebelum deploy produksi:
+`wrangler.jsonc` mendefinisikan binding D1 `CMS_DB` untuk dokumen dan binding Workers KV `CMS_MEDIA` untuk byte media. KV dipilih agar CMS bisa berjalan di paket gratis tanpa mengaktifkan penagihan R2; batas nilai KV 25 MB dan unggahan CMS dibatasi 12 MB. Sebelum deploy produksi, pastikan `database_id` dan `id` namespace KV di `wrangler.jsonc` sudah berisi nilai nyata:
 
 ```bash
 npx wrangler d1 create provenance-cms          # salin database_id ke wrangler.jsonc
-npx wrangler r2 bucket create provenance-cms-media
+npx wrangler kv namespace create CMS_MEDIA     # salin id ke wrangler.jsonc
 npx wrangler d1 migrations apply CMS_DB --remote
 npx wrangler secret put ADMIN_EMAIL
 npx wrangler secret put ADMIN_PASSWORD_HASH
@@ -67,9 +67,9 @@ Meja Editorial adalah CMS internal untuk UNDER THE HOOD. Semua rute `/admin/*` (
 - **Aksi simpan**: Simpan perubahan / simpan draf, Terbitkan sekarang, Jadwalkan terbit (tanggal+jam), atau kembalikan ke draf. Penerbitan dan penjadwalan memakai validasi integritas yang sama dengan arsip dasar (batas analogi, blok interpretasi, rujukan terkutip, LaTeX, relasi kendaraan, dan bentrok slug); draf boleh disimpan meski belum lolos. Artikel terjadwal otomatis tampil di publik begitu waktunya lewat, tanpa cron atau build ulang.
 - **Pratinjau** (`/admin/articles/[id]/preview`): merender artikel apa pun (draf/terjadwal/terbit) dengan komponen artikel publik, ditandai banner pratinjau, dan tidak diindeks mesin pencari.
 - **Kategori** (`/admin/categories`): 7 kategori memiliki kode dan slug tetap; yang bisa disunting adalah label, deskripsi, dan topik. Tombol reset mengembalikan teks kategori ke arsip dasar.
-- **Media** (`/admin/media`): unggah gambar (JPEG, PNG, WebP, AVIF, GIF; SVG ditolak), maksimal 12 MB. Nama berkas dan dimensi dibaca otomatis dari berkas; alt text wajib untuk dipakai sebagai hero. Berkas disimpan di R2 (atau `.cms/media`) dan disajikan lewat `/media/<key>` dengan `Cache-Control: immutable` serta `X-Content-Type-Options: nosniff`; validator menolak berkas yang bukan gambar meski ekstensi/MIME-nya mengaku gambar. Media yang masih dirujuk artikel (termasuk draf) tidak bisa dihapus.
+- **Media** (`/admin/media`): unggah gambar (JPEG, PNG, WebP, AVIF, GIF; SVG ditolak), maksimal 12 MB. Nama berkas dan dimensi dibaca otomatis dari berkas; alt text wajib untuk dipakai sebagai hero. Berkas disimpan di Workers KV `CMS_MEDIA` (atau `.cms/media`) dan disajikan lewat `/media/<key>` dengan `Cache-Control: immutable` serta `X-Content-Type-Options: nosniff`; validator menolak berkas yang bukan gambar meski ekstensi/MIME-nya mengaku gambar. Media yang masih dirujuk artikel (termasuk draf) tidak bisa dihapus.
 - **Hapus artikel**: artikel CMS baru dihapus permanen beserta draf; overlay pada artikel arsip dasar dihapus untuk mengembalikan versi arsip dasar.
-- **Batch/ekspor**: belum ada. Data CMS tersimpan sebagai dokumen JSON generik di tabel `cms_documents` (D1) atau `.cms/documents.json`; media di R2 atau `.cms/media/`.
+- **Batch/ekspor**: belum ada. Data CMS tersimpan sebagai dokumen JSON generik di tabel `cms_documents` (D1) atau `.cms/documents.json`; media di Workers KV `CMS_MEDIA` atau `.cms/media/`.
 
 ### Keamanan
 
@@ -85,8 +85,8 @@ Meja Editorial adalah CMS internal untuk UNDER THE HOOD. Semua rute `/admin/*` (
 | `src/app/` | Rute App Router: `/`, `/collection`, `/vehicles/[slug]`, `/categories`, `/under-the-hood`, `/under-the-hood/[slug]`, `/under-the-hood/category/[slug]`, `/about`, `/credits`, `/not-found`, `sitemap.ts`, `robots.ts`, `proxy.ts` |
 | `src/app/admin/` | Meja Editorial: `/admin/login`, dashboard `/admin`, daftar artikel, editor artikel + pratinjau, perpustakaan media `/admin/media`, pengaturan kategori `/admin/categories` |
 | `src/app/api/admin/media/` | Route handler terautentikasi untuk unggah/daftar/sunting/hapus metadata media |
-| `src/app/media/[...key]/` | Penyaji berkas media CMS dari R2 atau `.cms/media` dengan key tervalidasi dan cache immutable |
-| `src/lib/cms/` | Lapisan CMS: `store.ts` (D1/R2 + fallback filesystem), `articles.ts` (CRUD, overlay baseline, validasi, jadwal), `archive.ts` (gabungan arsip saat request), `media.ts`, `auth.ts`, `session-token.ts`, `public-check.ts` |
+| `src/app/media/[...key]/` | Penyaji berkas media CMS dari Workers KV atau `.cms/media` dengan key tervalidasi dan cache immutable |
+| `src/lib/cms/` | Lapisan CMS: `store.ts` (D1/KV + fallback filesystem), `articles.ts` (CRUD, overlay baseline, validasi, jadwal), `archive.ts` (gabungan arsip saat request), `media.ts`, `auth.ts`, `session-token.ts`, `public-check.ts` |
 | `src/components/home` | Hero, koleksi unggulan, indeks kategori, statistik arsip, teaser about |
 | `src/components/collection` | Peramban koleksi berbasis query string (cari, filter, urut, grid/daftar) |
 | `src/components/vehicle` | Hero kendaraan, sub-nav scroll-spy, spesifikasi, gambar teknik + lightbox, fakta, galeri + lightbox, kendaraan terkait, pager |

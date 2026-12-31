@@ -18,23 +18,25 @@
   "images": {
     "binding": "IMAGES"
   },
-  // Editorial desk (CMS). Create the resources once, then paste the real ids:
+  // Editorial desk (CMS). D1 stores documents, Workers KV stores uploaded media
+  // bytes (KV works on the free plan without enabling R2 billing).
+  // Create the resources once, then paste the real ids:
   //   wrangler d1 create provenance-cms
-  //   wrangler r2 bucket create provenance-cms-media
+  //   wrangler kv namespace create CMS_MEDIA
   //   wrangler d1 migrations apply CMS_DB --remote
   // Secrets: ADMIN_EMAIL, ADMIN_PASSWORD_HASH, AUTH_SECRET (wrangler secret put ...).
   "d1_databases": [
     {
       "binding": "CMS_DB",
       "database_name": "provenance-cms",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "d428b7a4-89fd-4547-a993-ec299fff5aa0",
       "migrations_dir": "migrations"
     }
   ],
-  "r2_buckets": [
+  "kv_namespaces": [
     {
       "binding": "CMS_MEDIA",
-      "bucket_name": "provenance-cms-media"
+      "id": "00000000000000000000000000000000"
     }
   ],
   "observability": {

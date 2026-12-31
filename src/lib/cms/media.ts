@@ -203,7 +203,7 @@ export async function createMediaAsset(input: UploadMediaInput): Promise<MediaAs
     updatedAt: now,
   };
 
-  await putMediaBytes(key, input.bytes, mimeType);
+  await putMediaBytes(key, input.bytes);
   await putDocument<MediaAsset>({
     kind: DOCUMENT_KINDS.media,
     id,
